@@ -1,0 +1,11 @@
+[Unit]
+Description=Deploy Mat to Coolify when a new image is published
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mat-deploy-poller
+EnvironmentFile=/etc/mat/deploy-poller.env
+StateDirectory=mat-deploy-poller
+DynamicUser=yes

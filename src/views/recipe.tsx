@@ -1,0 +1,243 @@
+import type { FC } from "hono/jsx";
+import { parseIngredient, scaleIngredient } from "../quantity";
+import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
+import { findTimers } from "../timers";
+import { Icon } from "./icons";
+import { Layout, Masthead } from "./layout";
+
+const dateFormat = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long", year: "numeric" });
+
+function hostOf(url?: string): string | undefined {
+  if (!url) return undefined;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+const Ingredient: FC<{ line: string; decimal: string }> = ({ line, decimal }) => {
+  const p = parseIngredient(line);
+  return (
+    <li>
+      <label class="ingredient">
+        <input type="checkbox" class="ingredient-check" />
+        <span class="tick" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+        <span
+          class="qty"
+          data-qty={p.qty ?? undefined}
+          data-qty-max={p.qtyMax ?? undefined}
+          data-unit={p.unit || undefined}
+        >
+          {scaleIngredient(p, 1, decimal)}
+        </span>
+        <span class="unit">{p.unit}</span>
+        <span class="name">{p.qty === null ? line : p.name}</span>
+      </label>
+    </li>
+  );
+};
+
+const StepText: FC<{ text: string; label: string }> = ({ text, label }) => (
+  <p class="step-text">
+    {findTimers(text).map((seg) =>
+      "seconds" in seg ? (
+        <button type="button" class="timer-link" data-seconds={seg.seconds} data-label={label}>
+          <Icon name="clock" size={16} />
+          {seg.text}
+        </button>
+      ) : (
+        seg.text
+      ),
+    )}
+  </p>
+);
+
+const Notes: FC<{ text: string }> = ({ text }) => (
+  <>
+    {text.split(/\n\s*\n/).map((block) => {
+      const lines = block.split("\n").map((l) => l.trim());
+      if (lines.every((l) => /^[-*•]\s+/.test(l))) {
+        return (
+          <ul>
+            {lines.map((l) => (
+              <li>{l.replace(/^[-*•]\s+/, "")}</li>
+            ))}
+          </ul>
+        );
+      }
+      return <p>{lines.join(" ")}</p>;
+    })}
+  </>
+);
+
+export const RecipePage: FC<{ assetVersion: string; recipe: Recipe }> = ({ assetVersion, recipe: r }) => {
+  const decimal = r.language && r.language !== "nb" && r.language !== "no" && r.language !== "nn" ? "." : ",";
+  const min = totalMinutes(r);
+  const t = r.times;
+  const timeDetail =
+    t?.prep && t?.cook ? `${formatMinutes(t.prep)} forberedelse, ${formatMinutes(t.cook)} steking og koking` : "";
+  const host = r.source?.name || hostOf(r.source?.url);
+  let stepNo = 0;
+  const totalSteps = r.steps.reduce((n, g) => n + g.items.length, 0);
+
+  return (
+    <Layout title={`${r.title} · Mat`} description={r.description} assetVersion={assetVersion} bodyClass="page-recipe">
+      <Masthead back />
+      <main class="recipe" data-recipe-id={r.id} data-updated={r.updatedAt}>
+        <header class={r.imageId ? "recipe-head has-photo" : "recipe-head"}>
+          <div class="recipe-title">
+            <h1>{r.title}</h1>
+            {r.description ? <p class="lede">{r.description}</p> : null}
+            <dl class="facts">
+              <div>
+                <dt>Nr.</dt>
+                <dd class="num">{entryNumber(r.id)}</dd>
+              </div>
+              {min ? (
+                <div title={timeDetail || undefined}>
+                  <dt>Tid</dt>
+                  <dd>{formatMinutes(min)}</dd>
+                </div>
+              ) : null}
+              {r.servings ? (
+                <div>
+                  <dt>Gir</dt>
+                  <dd>
+                    {r.servings} {r.servingsUnit ?? "porsjoner"}
+                  </dd>
+                </div>
+              ) : null}
+              {host ? (
+                <div>
+                  <dt>Kilde</dt>
+                  <dd>
+                    {r.source?.url ? (
+                      <a href={r.source.url} rel="noopener noreferrer" target="_blank">
+                        {host}
+                        <Icon name="external" size={14} />
+                      </a>
+                    ) : (
+                      host
+                    )}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {timeDetail ? <p class="time-detail">{timeDetail}</p> : null}
+            {r.tags?.length ? (
+              <ul class="recipe-tags" aria-label="Merkelapper">
+                {r.tags.map((tag) => (
+                  <li>
+                    <a href={`/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          {r.imageId ? (
+            <figure class="recipe-photo">
+              <img src={`/img/${r.imageId}`} alt={r.imageAlt ?? ""} width="1200" height="900" />
+            </figure>
+          ) : null}
+        </header>
+
+        <div class="recipe-body">
+          <section class="ingredients" aria-labelledby="ingredients-heading">
+            <h2 id="ingredients-heading">Ingredienser</h2>
+            {r.ingredients.map((g) => (
+              <div class="group">
+                {g.section ? <h3>{g.section}</h3> : null}
+                <ul class="ingredient-list">
+                  {g.items.map((line) => (
+                    <Ingredient line={line} decimal={decimal} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+
+          <section class="method" aria-labelledby="method-heading">
+            <div class="method-head">
+              <h2 id="method-heading">Fremgangsmåte</h2>
+              <button type="button" class="quiet-button" data-reset hidden>
+                <Icon name="reset" size={16} />
+                Start på nytt
+              </button>
+            </div>
+            {r.steps.map((g) => (
+              <div class="group">
+                {g.section ? <h3>{g.section}</h3> : null}
+                <ol class="steps" start={stepNo + 1}>
+                  {g.items.map((text) => {
+                    stepNo += 1;
+                    const n = stepNo;
+                    return (
+                      <li class="step" data-step={n}>
+                        <button
+                          type="button"
+                          class="step-mark"
+                          aria-label={`Steg ${n} av ${totalSteps}: marker som pågående`}
+                          aria-pressed="false"
+                        >
+                          <span class="step-no">{n}</span>
+                          <Icon name="check" size={18} class="step-done" />
+                          <Icon name="flag" size={18} class="step-flag" />
+                        </button>
+                        <StepText text={text} label={`Steg ${n}`} />
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </section>
+        </div>
+
+        {r.notes ? (
+          <section class="notes" aria-labelledby="notes-heading">
+            <h2 id="notes-heading">Notater</h2>
+            <Notes text={r.notes} />
+          </section>
+        ) : null}
+
+        <footer class="recipe-foot">
+          <p>
+            Lagt til {dateFormat.format(new Date(r.createdAt))}
+            {r.updatedAt.slice(0, 10) !== r.createdAt.slice(0, 10)
+              ? `, endret ${dateFormat.format(new Date(r.updatedAt))}`
+              : ""}
+          </p>
+          <button type="button" class="quiet-button" data-print>
+            <Icon name="print" size={16} />
+            Skriv ut
+          </button>
+        </footer>
+
+        <div class="cookbar" role="region" aria-label="Matlaging">
+          <div class="cookbar-row">
+            <div class="timers" data-timers aria-live="polite" hidden />
+            <div class="stepper" data-stepper data-servings={r.servings ?? undefined}>
+              <button type="button" class="icon-button" data-step-servings="-1" aria-label="Færre porsjoner">
+                <Icon name="minus" />
+              </button>
+              <output class="stepper-value" aria-live="polite">
+                {r.servings ? `${r.servings} ${r.servingsUnit ?? "porsjoner"}` : "Mengde ×1"}
+              </output>
+              <button type="button" class="icon-button" data-step-servings="1" aria-label="Flere porsjoner">
+                <Icon name="plus" />
+              </button>
+            </div>
+            <button type="button" class="wake-toggle" data-wake aria-pressed="false" hidden>
+              <span class="switch" aria-hidden="true" />
+              <span class="wake-long">Hold skjermen på</span>
+              <span class="wake-short">Skjerm på</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </Layout>
+  );
+};

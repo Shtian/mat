@@ -1,0 +1,157 @@
+import type { FC } from "hono/jsx";
+import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
+import { fold } from "../search";
+import { Icon } from "./icons";
+import { Layout, Masthead } from "./layout";
+
+type HomeProps = {
+  assetVersion: string;
+  results: Recipe[];
+  total: number;
+  tags: Array<[string, number]>;
+  q: string;
+  tag: string;
+};
+
+function tagHref(tag: string, q: string): string {
+  const p = new URLSearchParams();
+  if (q) p.set("q", q);
+  if (tag) p.set("tag", tag);
+  const s = p.toString();
+  return s ? `/?${s}` : "/";
+}
+
+const Entry: FC<{ r: Recipe }> = ({ r }) => {
+  const min = totalMinutes(r);
+  return (
+    <li>
+      <a class="entry" href={`/oppskrift/${r.slug}`}>
+        <span class="entry-nr">{entryNumber(r.id)}</span>
+        <span class="entry-main">
+          <span class="entry-title">{r.title}</span>
+          {r.description ? <span class="entry-desc">{r.description}</span> : null}
+        </span>
+        <span class="entry-time">{min ? formatMinutes(min) : ""}</span>
+        {r.imageId ? (
+          <img class="entry-thumb" src={`/img/${r.imageId}`} alt="" loading="lazy" width="64" height="64" />
+        ) : (
+          <span class="entry-thumb entry-thumb-empty" aria-hidden="true" />
+        )}
+      </a>
+    </li>
+  );
+};
+
+function firstLetter(title: string): string {
+  const c = title.trim().charAt(0).toUpperCase();
+  if (/[A-ZÆØÅ]/.test(c)) return c;
+  const folded = fold(c).toUpperCase();
+  return /[A-Z]/.test(folded) ? folded : "#";
+}
+
+export const Results: FC<{ results: Recipe[]; total: number; q: string; tag: string }> = ({
+  results,
+  total,
+  q,
+  tag,
+}) => {
+  if (total === 0) {
+    return (
+      <div class="empty">
+        <p class="empty-lead">Samlingen er tom.</p>
+        <p>
+          Be en agent om å lagre en oppskrift, for eksempel «Lagre denne i Mat:» etterfulgt av en lenke, et bilde eller
+          tekst. Agenten finner veiledningen på <a href="/api">/api</a>.
+        </p>
+      </div>
+    );
+  }
+  if (q || tag) {
+    if (results.length === 0) {
+      return (
+        <div class="empty">
+          <p class="empty-lead">Ingen oppskrifter passer {q ? `«${q}»` : `merket «${tag}»`}.</p>
+          <p>
+            <a href="/">Vis alle oppskriftene</a>
+          </p>
+        </div>
+      );
+    }
+    return (
+      <section aria-labelledby="hits">
+        <h2 id="hits" class="hits">
+          {results.length === 1 ? "1 treff" : `${results.length} treff`}
+        </h2>
+        <ol class="entries">
+          {results.map((r) => (
+            <Entry r={r} />
+          ))}
+        </ol>
+      </section>
+    );
+  }
+  const sorted = [...results].sort((a, b) => a.title.localeCompare(b.title, "nb"));
+  const groups = new Map<string, Recipe[]>();
+  for (const r of sorted) {
+    const l = firstLetter(r.title);
+    groups.set(l, [...(groups.get(l) ?? []), r]);
+  }
+  return (
+    <>
+      {[...groups].map(([letter, rs]) => (
+        <section class="letter-group" aria-label={letter}>
+          <h2 class="letter" aria-hidden="true">
+            {letter}
+          </h2>
+          <ol class="entries">
+            {rs.map((r) => (
+              <Entry r={r} />
+            ))}
+          </ol>
+        </section>
+      ))}
+    </>
+  );
+};
+
+export const Home: FC<HomeProps> = ({ assetVersion, results, total, tags, q, tag }) => (
+  <Layout title="Mat" description="Oppskriftene våre" assetVersion={assetVersion} bodyClass="page-index">
+    <Masthead>
+      <span class="masthead-note">{total === 1 ? "1 oppskrift" : `${total} oppskrifter`}</span>
+    </Masthead>
+    <main class="index">
+      <form class="finder" role="search" action="/" method="get" data-live-search>
+        <label for="q" class="visually-hidden">
+          Søk i oppskriftene
+        </label>
+        <Icon name="search" size={22} />
+        <input
+          id="q"
+          name="q"
+          type="search"
+          value={q}
+          placeholder="Søk etter rett eller ingrediens"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        {tag ? <input type="hidden" name="tag" value={tag} /> : null}
+      </form>
+      {tags.length ? (
+        <nav class="tags" aria-label="Merkelapper">
+          <a href={tagHref("", q)} aria-current={tag ? undefined : "page"}>
+            Alle
+          </a>
+          {tags.map(([t, n]) => (
+            <a href={tagHref(t === tag ? "" : t, q)} aria-current={t === tag ? "page" : undefined}>
+              {t}
+              <span class="tag-count">{n}</span>
+            </a>
+          ))}
+        </nav>
+      ) : null}
+      <div id="results" aria-live="polite">
+        <Results results={results} total={total} q={q} tag={tag} />
+      </div>
+    </main>
+  </Layout>
+);

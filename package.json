@@ -1,0 +1,24 @@
+{
+  "name": "mat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build:client && bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "build:client": "bun build src/client/app.ts --outfile public/build/app.js --minify --target browser",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "seed": "bun scripts/seed.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "hono": "^5.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun@1.4.5"
+}

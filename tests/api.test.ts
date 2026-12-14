@@ -1,0 +1,135 @@
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { createApp } from "../src/app";
+import { openStore, type Store } from "../src/db";
+
+// Runs against in-memory SQLite, and also against Postgres when
+// TEST_POSTGRES_URL is set.
+const targets: Array<[string, string]> = [["sqlite", "sqlite::memory:"]];
+if (process.env.TEST_POSTGRES_URL) targets.push(["postgres", process.env.TEST_POSTGRES_URL]);
+
+const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+const soup = {
+  title: "Linsesuppe med sitron",
+  servings: 4,
+  ingredients: ["300 g røde linser", "1 sitron"],
+  steps: ["Kok linsene i 20 minutter."],
+  tags: ["Suppe", "suppe", "Vegetar"],
+  image: "https://example.com/soup.png",
+};
+
+for (const [name, url] of targets) {
+  describe(`API on ${name}`, () => {
+    let store: Store;
+    let app: ReturnType<typeof createApp>;
+    const stores: Store[] = [];
+
+    beforeEach(async () => {
+      store = await openStore(url);
+      stores.push(store);
+      if (name === "postgres") {
+        // Bun.SQL tagged templates; reset between tests.
+        const { SQL } = await import("bun");
+        const db = new SQL(url);
+        await db`TRUNCATE recipes, images RESTART IDENTITY`;
+        await db.close();
+      }
+      app = createApp({
+        store,
+        apiToken: "secret",
+        fetchImage: async () => ({ contentType: "image/png", bytes: png }),
+        publicUrl: "https://mat.test",
+      });
+    });
+    afterAll(async () => {
+      for (const s of stores) await s.close();
+    });
+
+    const call = (method: string, path: string, body?: unknown, token = "secret") =>
+      app.request(path, {
+        method,
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+
+    test("create, read, search, page", async () => {
+      const res = await call("POST", "/api/recipes", soup);
+      expect(res.status).toBe(201);
+      const created = await res.json();
+      expect(created).toMatchObject({
+        id: 1,
+        slug: "linsesuppe-med-sitron",
+        tags: ["suppe", "vegetar"],
+        url: "https://mat.test/oppskrift/linsesuppe-med-sitron",
+      });
+      expect(created.ingredients).toEqual([{ items: ["300 g røde linser", "1 sitron"] }]);
+      expect(created.imageId).toBeString();
+
+      const img = await app.request(`/img/${created.imageId}`);
+      expect(img.headers.get("content-type")).toBe("image/png");
+      expect(new Uint8Array(await img.arrayBuffer())).toEqual(png);
+
+      const found = await (await call("GET", "/api/recipes?q=linser")).json();
+      expect(found.recipes.map((r: { id: number }) => r.id)).toEqual([1]);
+
+      const page = await app.request("/oppskrift/linsesuppe-med-sitron");
+      const html = await page.text();
+      expect(html).toContain("Linsesuppe med sitron");
+      expect(html).toContain('data-seconds="1200"');
+      expect(html).toContain('data-qty="300"');
+
+      expect((await app.request("/oppskrift/1")).status).toBe(301);
+      expect(await (await app.request("/?q=linser")).text()).toContain("1 treff");
+    });
+
+    test("writes need the token", async () => {
+      expect((await call("POST", "/api/recipes", soup, "wrong")).status).toBe(401);
+      expect((await call("GET", "/api/recipes", undefined, "wrong")).status).toBe(200);
+    });
+
+    test("validation errors are readable", async () => {
+      const res = await call("POST", "/api/recipes", { title: "", ingredients: [], steps: [] });
+      expect(res.status).toBe(400);
+      expect((await res.json()).issues.join("\n")).toContain("title");
+    });
+
+    test("patch, put, slug changes and delete", async () => {
+      await call("POST", "/api/recipes", soup);
+      const patched = await (await call("PATCH", "/api/recipes/1", { notes: "Godt med brød." })).json();
+      expect(patched.notes).toBe("Godt med brød.");
+      expect(patched.ingredients).toEqual([{ items: ["300 g røde linser", "1 sitron"] }]);
+      const imageId = patched.imageId;
+      expect(imageId).toBeString();
+
+      const put = await (
+        await call("PUT", "/api/recipes/linsesuppe-med-sitron", { ...soup, title: "Linsesuppe", image: undefined })
+      ).json();
+      expect(put.slug).toBe("linsesuppe");
+      expect(put.notes).toBeUndefined();
+      expect(put.imageId).toBe(imageId);
+
+      const removed = await (await call("PATCH", "/api/recipes/1", { image: null })).json();
+      expect(removed.imageId).toBeUndefined();
+      expect((await app.request(`/img/${imageId}`)).status).toBe(404);
+
+      expect((await call("DELETE", "/api/recipes/linsesuppe")).status).toBe(200);
+      expect((await call("GET", "/api/recipes/1")).status).toBe(404);
+    });
+
+    test("duplicate titles get unique slugs", async () => {
+      await call("POST", "/api/recipes", soup);
+      const second = await (await call("POST", "/api/recipes", soup)).json();
+      expect(second.slug).toBe("linsesuppe-med-sitron-2");
+    });
+
+    test("raw image upload", async () => {
+      await call("POST", "/api/recipes", { ...soup, image: undefined });
+      const res = await app.request("/api/recipes/1/image", {
+        method: "PUT",
+        headers: { "content-type": "image/png", authorization: "Bearer secret" },
+        body: png,
+      });
+      expect(res.status).toBe(200);
+      expect((await res.json()).imageId).toBeString();
+    });
+  });
+}
