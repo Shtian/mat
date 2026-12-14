@@ -254,7 +254,7 @@ function timers(state: CookState, save: () => void) {
         const done = left <= 0;
         return `<button type="button" class="timer${done ? " is-done" : ""}" data-timer="${t.id}" aria-label="${t.label}, ${t.text}: ${done ? "ferdig, trykk for å fjerne" : `${formatClock(left)} igjen, trykk for å stoppe`}">
           <span class="timer-label">${t.label}</span>
-          <span class="timer-clock">${done ? "Ferdig" : formatClock(left)}</span>
+          <span class="timer-clock">${done ? "Ferdig" : formatClock(left).replace(/:/g, '<span class="sep">:</span>')}</span>
           ${icon("x", 16)}
         </button>`;
       })

@@ -301,8 +301,10 @@ img {
   margin-top: 1.75rem;
 }
 
-.letter-group + .letter-group .entries {
-  border-top: 0;
+@media (min-width: 800px) {
+  .letter-group + .letter-group .entries {
+    border-top: 0;
+  }
 }
 
 .letter {
@@ -988,7 +990,7 @@ img {
     order: 0;
     flex: 1;
     flex-basis: auto;
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
@@ -1007,6 +1009,11 @@ img {
 .timer-label {
   font-weight: 500;
   opacity: 0.8;
+}
+
+.timer-clock .sep {
+  font-variant-numeric: normal;
+  padding: 0 0.04em;
 }
 
 .timer-clock {

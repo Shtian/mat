@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T08:03:44+00:00",
+  "title": "Design System: Mat",
+  "extensions": {
+    "colorMeta": {
+      "spruce": {
+        "role": "primary",
+        "displayName": "Spruce Ink",
+        "canonical": "oklch(0.43 0.075 160)",
+        "cssVar": "--spruce",
+        "darkToken": "spruce-night",
+        "darkCanonical": "oklch(0.78 0.085 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.075 160)",
+          "oklch(0.26 0.075 160)",
+          "oklch(0.37 0.075 160)",
+          "oklch(0.48 0.075 160)",
+          "oklch(0.60 0.075 160)",
+          "oklch(0.72 0.075 160)",
+          "oklch(0.84 0.075 160)",
+          "oklch(0.95 0.075 160)"
+        ]
+      },
+      "spruce-night": {
+        "role": "primary",
+        "displayName": "Spruce Ink (night)",
+        "canonical": "oklch(0.78 0.085 160)",
+        "cssVar": "--spruce",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.075 160)",
+          "oklch(0.26 0.075 160)",
+          "oklch(0.37 0.075 160)",
+          "oklch(0.48 0.075 160)",
+          "oklch(0.60 0.075 160)",
+          "oklch(0.72 0.075 160)",
+          "oklch(0.84 0.075 160)",
+          "oklch(0.95 0.075 160)"
+        ]
+      },
+      "spruce-hover": {
+        "role": "primary",
+        "displayName": "Deep Spruce",
+        "canonical": "oklch(0.36 0.07 160)",
+        "cssVar": "--spruce-hover",
+        "darkToken": "spruce-hover-night",
+        "darkCanonical": "oklch(0.85 0.08 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.07 160)",
+          "oklch(0.26 0.07 160)",
+          "oklch(0.37 0.07 160)",
+          "oklch(0.48 0.07 160)",
+          "oklch(0.60 0.07 160)",
+          "oklch(0.72 0.07 160)",
+          "oklch(0.84 0.07 160)",
+          "oklch(0.95 0.07 160)"
+        ]
+      },
+      "spruce-hover-night": {
+        "role": "primary",
+        "displayName": "Deep Spruce (night)",
+        "canonical": "oklch(0.85 0.08 160)",
+        "cssVar": "--spruce-hover",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.07 160)",
+          "oklch(0.26 0.07 160)",
+          "oklch(0.37 0.07 160)",
+          "oklch(0.48 0.07 160)",
+          "oklch(0.60 0.07 160)",
+          "oklch(0.72 0.07 160)",
+          "oklch(0.84 0.07 160)",
+          "oklch(0.95 0.07 160)"
+        ]
+      },
+      "on-spruce": {
+        "role": "primary",
+        "displayName": "Paper on Spruce",
+        "canonical": "oklch(0.98 0.006 155)",
+        "cssVar": "--on-spruce",
+        "darkToken": "on-spruce-night",
+        "darkCanonical": "oklch(0.18 0.02 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 155)",
+          "oklch(0.26 0.006 155)",
+          "oklch(0.37 0.006 155)",
+          "oklch(0.48 0.006 155)",
+          "oklch(0.60 0.006 155)",
+          "oklch(0.72 0.006 155)",
+          "oklch(0.84 0.006 155)",
+          "oklch(0.95 0.006 155)"
+        ]
+      },
+      "on-spruce-night": {
+        "role": "primary",
+        "displayName": "Paper on Spruce (night)",
+        "canonical": "oklch(0.18 0.02 165)",
+        "cssVar": "--on-spruce",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.006 155)",
+          "oklch(0.26 0.006 155)",
+          "oklch(0.37 0.006 155)",
+          "oklch(0.48 0.006 155)",
+          "oklch(0.60 0.006 155)",
+          "oklch(0.72 0.006 155)",
+          "oklch(0.84 0.006 155)",
+          "oklch(0.95 0.006 155)"
+        ]
+      },
+      "chanterelle": {
+        "role": "secondary",
+        "displayName": "Chanterelle",
+        "canonical": "oklch(0.82 0.15 80)",
+        "cssVar": "--chanterelle",
+        "darkToken": "chanterelle-night",
+        "darkCanonical": "oklch(0.82 0.14 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.15 80)",
+          "oklch(0.26 0.15 80)",
+          "oklch(0.37 0.15 80)",
+          "oklch(0.48 0.15 80)",
+          "oklch(0.60 0.15 80)",
+          "oklch(0.72 0.15 80)",
+          "oklch(0.84 0.15 80)",
+          "oklch(0.95 0.15 80)"
+        ]
+      },
+      "chanterelle-night": {
+        "role": "secondary",
+        "displayName": "Chanterelle (night)",
+        "canonical": "oklch(0.82 0.14 80)",
+        "cssVar": "--chanterelle",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.15 80)",
+          "oklch(0.26 0.15 80)",
+          "oklch(0.37 0.15 80)",
+          "oklch(0.48 0.15 80)",
+          "oklch(0.60 0.15 80)",
+          "oklch(0.72 0.15 80)",
+          "oklch(0.84 0.15 80)",
+          "oklch(0.95 0.15 80)"
+        ]
+      },
+      "chanterelle-wash": {
+        "role": "secondary",
+        "displayName": "Chanterelle Wash",
+        "canonical": "oklch(0.95 0.055 88)",
+        "cssVar": "--chanterelle-wash",
+        "darkToken": "chanterelle-wash-night",
+        "darkCanonical": "oklch(0.34 0.08 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.055 88)",
+          "oklch(0.26 0.055 88)",
+          "oklch(0.37 0.055 88)",
+          "oklch(0.48 0.055 88)",
+          "oklch(0.60 0.055 88)",
+          "oklch(0.72 0.055 88)",
+          "oklch(0.84 0.055 88)",
+          "oklch(0.95 0.055 88)"
+        ]
+      },
+      "chanterelle-wash-night": {
+        "role": "secondary",
+        "displayName": "Chanterelle Wash (night)",
+        "canonical": "oklch(0.34 0.08 85)",
+        "cssVar": "--chanterelle-wash",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.055 88)",
+          "oklch(0.26 0.055 88)",
+          "oklch(0.37 0.055 88)",
+          "oklch(0.48 0.055 88)",
+          "oklch(0.60 0.055 88)",
+          "oklch(0.72 0.055 88)",
+          "oklch(0.84 0.055 88)",
+          "oklch(0.95 0.055 88)"
+        ]
+      },
+      "on-chanterelle": {
+        "role": "secondary",
+        "displayName": "Chanterelle Shadow",
+        "canonical": "oklch(0.3 0.06 65)",
+        "cssVar": "--on-chanterelle",
+        "darkToken": "on-chanterelle-night",
+        "darkCanonical": "oklch(0.24 0.05 65)",
+        "tonalRamp": [
+          "oklch(0.15 0.06 65)",
+          "oklch(0.26 0.06 65)",
+          "oklch(0.37 0.06 65)",
+          "oklch(0.48 0.06 65)",
+          "oklch(0.60 0.06 65)",
+          "oklch(0.72 0.06 65)",
+          "oklch(0.84 0.06 65)",
+          "oklch(0.95 0.06 65)"
+        ]
+      },
+      "on-chanterelle-night": {
+        "role": "secondary",
+        "displayName": "Chanterelle Shadow (night)",
+        "canonical": "oklch(0.24 0.05 65)",
+        "cssVar": "--on-chanterelle",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.06 65)",
+          "oklch(0.26 0.06 65)",
+          "oklch(0.37 0.06 65)",
+          "oklch(0.48 0.06 65)",
+          "oklch(0.60 0.06 65)",
+          "oklch(0.72 0.06 65)",
+          "oklch(0.84 0.06 65)",
+          "oklch(0.95 0.06 65)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "oklch(0.975 0.006 155)",
+        "cssVar": "--paper",
+        "darkToken": "paper-night",
+        "darkCanonical": "oklch(0.19 0.018 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 155)",
+          "oklch(0.26 0.006 155)",
+          "oklch(0.37 0.006 155)",
+          "oklch(0.48 0.006 155)",
+          "oklch(0.60 0.006 155)",
+          "oklch(0.72 0.006 155)",
+          "oklch(0.84 0.006 155)",
+          "oklch(0.95 0.006 155)"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Cool Paper (night)",
+        "canonical": "oklch(0.19 0.018 165)",
+        "cssVar": "--paper",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.006 155)",
+          "oklch(0.26 0.006 155)",
+          "oklch(0.37 0.006 155)",
+          "oklch(0.48 0.006 155)",
+          "oklch(0.60 0.006 155)",
+          "oklch(0.72 0.006 155)",
+          "oklch(0.84 0.006 155)",
+          "oklch(0.95 0.006 155)"
+        ]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Paper",
+        "canonical": "oklch(0.948 0.01 155)",
+        "cssVar": "--paper-sunk",
+        "darkToken": "paper-sunk-night",
+        "darkCanonical": "oklch(0.225 0.02 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.01 155)",
+          "oklch(0.26 0.01 155)",
+          "oklch(0.37 0.01 155)",
+          "oklch(0.48 0.01 155)",
+          "oklch(0.60 0.01 155)",
+          "oklch(0.72 0.01 155)",
+          "oklch(0.84 0.01 155)",
+          "oklch(0.95 0.01 155)"
+        ]
+      },
+      "paper-sunk-night": {
+        "role": "neutral",
+        "displayName": "Sunk Paper (night)",
+        "canonical": "oklch(0.225 0.02 165)",
+        "cssVar": "--paper-sunk",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.01 155)",
+          "oklch(0.26 0.01 155)",
+          "oklch(0.37 0.01 155)",
+          "oklch(0.48 0.01 155)",
+          "oklch(0.60 0.01 155)",
+          "oklch(0.72 0.01 155)",
+          "oklch(0.84 0.01 155)",
+          "oklch(0.95 0.01 155)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Spruce Black",
+        "canonical": "oklch(0.24 0.028 165)",
+        "cssVar": "--ink",
+        "darkToken": "ink-night",
+        "darkCanonical": "oklch(0.94 0.008 155)",
+        "tonalRamp": [
+          "oklch(0.15 0.028 165)",
+          "oklch(0.26 0.028 165)",
+          "oklch(0.37 0.028 165)",
+          "oklch(0.48 0.028 165)",
+          "oklch(0.60 0.028 165)",
+          "oklch(0.72 0.028 165)",
+          "oklch(0.84 0.028 165)",
+          "oklch(0.95 0.028 165)"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Spruce Black (night)",
+        "canonical": "oklch(0.94 0.008 155)",
+        "cssVar": "--ink",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.028 165)",
+          "oklch(0.26 0.028 165)",
+          "oklch(0.37 0.028 165)",
+          "oklch(0.48 0.028 165)",
+          "oklch(0.60 0.028 165)",
+          "oklch(0.72 0.028 165)",
+          "oklch(0.84 0.028 165)",
+          "oklch(0.95 0.028 165)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Field Grey",
+        "canonical": "oklch(0.44 0.026 165)",
+        "cssVar": "--ink-2",
+        "darkToken": "ink-2-night",
+        "darkCanonical": "oklch(0.78 0.016 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.026 165)",
+          "oklch(0.26 0.026 165)",
+          "oklch(0.37 0.026 165)",
+          "oklch(0.48 0.026 165)",
+          "oklch(0.60 0.026 165)",
+          "oklch(0.72 0.026 165)",
+          "oklch(0.84 0.026 165)",
+          "oklch(0.95 0.026 165)"
+        ]
+      },
+      "ink-2-night": {
+        "role": "neutral",
+        "displayName": "Field Grey (night)",
+        "canonical": "oklch(0.78 0.016 160)",
+        "cssVar": "--ink-2",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.026 165)",
+          "oklch(0.26 0.026 165)",
+          "oklch(0.37 0.026 165)",
+          "oklch(0.48 0.026 165)",
+          "oklch(0.60 0.026 165)",
+          "oklch(0.72 0.026 165)",
+          "oklch(0.84 0.026 165)",
+          "oklch(0.95 0.026 165)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Lichen Grey",
+        "canonical": "oklch(0.58 0.018 165)",
+        "cssVar": "--ink-3",
+        "darkToken": "ink-3-night",
+        "darkCanonical": "oklch(0.62 0.016 160)",
+        "tonalRamp": [
+          "oklch(0.15 0.018 165)",
+          "oklch(0.26 0.018 165)",
+          "oklch(0.37 0.018 165)",
+          "oklch(0.48 0.018 165)",
+          "oklch(0.60 0.018 165)",
+          "oklch(0.72 0.018 165)",
+          "oklch(0.84 0.018 165)",
+          "oklch(0.95 0.018 165)"
+        ]
+      },
+      "ink-3-night": {
+        "role": "neutral",
+        "displayName": "Lichen Grey (night)",
+        "canonical": "oklch(0.62 0.016 160)",
+        "cssVar": "--ink-3",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.018 165)",
+          "oklch(0.26 0.018 165)",
+          "oklch(0.37 0.018 165)",
+          "oklch(0.48 0.018 165)",
+          "oklch(0.60 0.018 165)",
+          "oklch(0.72 0.018 165)",
+          "oklch(0.84 0.018 165)",
+          "oklch(0.95 0.018 165)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.88 0.012 160)",
+        "cssVar": "--rule",
+        "darkToken": "rule-night",
+        "darkCanonical": "oklch(0.31 0.018 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 160)",
+          "oklch(0.26 0.012 160)",
+          "oklch(0.37 0.012 160)",
+          "oklch(0.48 0.012 160)",
+          "oklch(0.60 0.012 160)",
+          "oklch(0.72 0.012 160)",
+          "oklch(0.84 0.012 160)",
+          "oklch(0.95 0.012 160)"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Hairline (night)",
+        "canonical": "oklch(0.31 0.018 165)",
+        "cssVar": "--rule",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.012 160)",
+          "oklch(0.26 0.012 160)",
+          "oklch(0.37 0.012 160)",
+          "oklch(0.48 0.012 160)",
+          "oklch(0.60 0.012 160)",
+          "oklch(0.72 0.012 160)",
+          "oklch(0.84 0.012 160)",
+          "oklch(0.95 0.012 160)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(0.72 0.02 160)",
+        "cssVar": "--rule-strong",
+        "darkToken": "rule-strong-night",
+        "darkCanonical": "oklch(0.46 0.02 165)",
+        "tonalRamp": [
+          "oklch(0.15 0.02 160)",
+          "oklch(0.26 0.02 160)",
+          "oklch(0.37 0.02 160)",
+          "oklch(0.48 0.02 160)",
+          "oklch(0.60 0.02 160)",
+          "oklch(0.72 0.02 160)",
+          "oklch(0.84 0.02 160)",
+          "oklch(0.95 0.02 160)"
+        ]
+      },
+      "rule-strong-night": {
+        "role": "neutral",
+        "displayName": "Strong Hairline (night)",
+        "canonical": "oklch(0.46 0.02 165)",
+        "cssVar": "--rule-strong",
+        "scheme": "dark",
+        "tonalRamp": [
+          "oklch(0.15 0.02 160)",
+          "oklch(0.26 0.02 160)",
+          "oklch(0.37 0.02 160)",
+          "oklch(0.48 0.02 160)",
+          "oklch(0.60 0.02 160)",
+          "oklch(0.72 0.02 160)",
+          "oklch(0.84 0.02 160)",
+          "oklch(0.95 0.02 160)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Recipe title only; the one element sized to win the page."
+      },
+      "index-letter": {
+        "displayName": "Index Letter",
+        "purpose": "Alphabet letters heading each group in the collection index (1.5rem on phones, 2.25rem from 800px)."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The 'Mat' wordmark in the masthead; the only branding."
+      },
+      "search": {
+        "displayName": "Search",
+        "purpose": "Text typed into the collection finder."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings under a 2px ink rule."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Entry titles in the index."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Recipe description under the title (max 52ch)."
+      },
+      "step": {
+        "displayName": "Step",
+        "purpose": "Method step text, read from arm's length (max 65ch)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ingredients, notes, default text."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Values in the meta line: number, time, yield, source."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tag links, quiet buttons, hit count, timer chips, footer."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Fact labels and tag counts."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing curve for every state transition."
+      },
+      {
+        "name": "duration-quick",
+        "value": "150ms",
+        "purpose": "Tick fill and icon-button outline/press."
+      },
+      {
+        "name": "duration-standard",
+        "value": "200ms",
+        "purpose": "Search underline, step-mark colour, switch track colour."
+      },
+      {
+        "name": "duration-settle",
+        "value": "250ms",
+        "purpose": "Current-step wash and switch thumb travel."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0s",
+        "purpose": "All transitions are removed under prefers-reduced-motion: reduce. No keyframe animations exist."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "420px",
+        "purpose": "Below: narrower stepper value, short switch label."
+      },
+      {
+        "name": "sm",
+        "value": "560px",
+        "purpose": "Below: compact index rows (number hidden, time under title, 56px thumb)."
+      },
+      {
+        "name": "md",
+        "value": "700px",
+        "purpose": "From: gutter widens 16px to 32px."
+      },
+      {
+        "name": "lg",
+        "value": "800px",
+        "purpose": "From: index letter column (4rem)."
+      },
+      {
+        "name": "xl",
+        "value": "900px",
+        "purpose": "From: two-column recipe body, photo beside title, timers inline in the cook bar."
+      }
+    ],
+    "focusRing": {
+      "value": "outline: 2px solid var(--spruce); outline-offset: 3px; border-radius: 4px",
+      "purpose": "Global :focus-visible treatment for every control."
+    },
+    "icons": {
+      "source": "Lucide (ISC), inline SVG",
+      "strokeWidth": 1.75,
+      "sizes": [
+        "14px",
+        "16px",
+        "18px",
+        "20px",
+        "22px"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Round Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "44px outlined circle for the servings stepper.",
+      "html": "<div class=\"ds-stepper\"><button type=\"button\" class=\"ds-icon-btn\" aria-label=\"Færre porsjoner\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><output class=\"ds-stepper-value\">4 porsjoner</output><button type=\"button\" class=\"ds-icon-btn\" aria-label=\"Flere porsjoner\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div>",
+      "css": ".ds-stepper { display: flex; align-items: center; gap: 0.25rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; color: var(--ink, oklch(0.24 0.028 165)); } .ds-icon-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; background: none; color: inherit; cursor: pointer; border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); border-radius: 50%; transition: border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-icon-btn:hover { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-icon-btn:active { background: var(--paper-sunk, oklch(0.948 0.01 155)); } .ds-icon-btn:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-stepper-value { min-width: 8.5rem; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "quiet-button",
+      "description": "Borderless text-and-icon action (reset progress, print).",
+      "html": "<button type=\"button\" class=\"ds-quiet\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>Start på nytt</button>",
+      "css": ".ds-quiet { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; cursor: pointer; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2, oklch(0.44 0.026 165)); } .ds-quiet:hover { color: var(--ink, oklch(0.24 0.028 165)); } .ds-quiet:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Underlined, boxless finder with live results.",
+      "html": "<form class=\"ds-finder\" role=\"search\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Søk etter rett eller ingrediens\" aria-label=\"Søk i oppskriftene\"></form>",
+      "css": ".ds-finder { display: flex; align-items: center; max-width: 44rem; border-bottom: 2px solid var(--ink, oklch(0.24 0.028 165)); transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-finder:focus-within { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-finder svg { color: var(--ink-2, oklch(0.44 0.026 165)); flex: none; } .ds-finder input { flex: 1; min-width: 0; height: 3.75rem; padding: 0 0 0 0.75rem; border: 0; background: transparent; color: var(--ink, oklch(0.24 0.028 165)); font: inherit; font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); font-weight: 500; letter-spacing: -0.01em; outline: none; } .ds-finder input::placeholder { color: var(--ink-3, oklch(0.58 0.018 165)); }"
+    },
+    {
+      "name": "Tag Links",
+      "kind": "nav",
+      "refersTo": "tag-link",
+      "description": "Wrapping tag filter; the current tag gets a chanterelle underline.",
+      "html": "<nav class=\"ds-tags\" aria-label=\"Merkelapper\"><a href=\"#\" aria-current=\"page\">Alle</a><a href=\"#\">middag<span class=\"ds-count\">2</span></a><a href=\"#\">vegetar<span class=\"ds-count\">2</span></a><a href=\"#\">suppe<span class=\"ds-count\">1</span></a></nav>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9375rem; } .ds-tags a { display: inline-flex; align-items: baseline; gap: 0.3em; padding: 0.5rem 0; color: var(--ink-2, oklch(0.44 0.026 165)); text-decoration: none; border-bottom: 2px solid transparent; } .ds-tags a:hover { color: var(--ink, oklch(0.24 0.028 165)); } .ds-tags a:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-tags a[aria-current=\"page\"] { color: var(--ink, oklch(0.24 0.028 165)); font-weight: 600; border-bottom-color: var(--chanterelle, oklch(0.82 0.15 80)); } .ds-count { color: var(--ink-3, oklch(0.58 0.018 165)); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Index Entry Row",
+      "kind": "custom",
+      "refersTo": "entry-row",
+      "description": "Ruled, numbered entry in the collection index.",
+      "html": "<ol class=\"ds-entries\"><li><a class=\"ds-entry\" href=\"#\"><span class=\"ds-nr\">001</span><span class=\"ds-main\"><span class=\"ds-title\">Linsesuppe med sitron og spisskummen</span><span class=\"ds-desc\">En rask, mettende suppe av røde linser.</span></span><span class=\"ds-time\">40 min</span></a></li><li><a class=\"ds-entry\" href=\"#\"><span class=\"ds-nr\">002</span><span class=\"ds-main\"><span class=\"ds-title\">Ovnsbakt torsk med brunt smør</span></span><span class=\"ds-time\">50 min</span></a></li></ol>",
+      "css": ".ds-entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule, oklch(0.88 0.012 160)); font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; color: var(--ink, oklch(0.24 0.028 165)); } .ds-entry { display: grid; grid-template-columns: 3ch 1fr auto; align-items: baseline; gap: 0 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--rule, oklch(0.88 0.012 160)); color: inherit; text-decoration: none; } .ds-entry:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-nr { color: var(--ink-3, oklch(0.58 0.018 165)); font-size: 0.875rem; font-variant-numeric: tabular-nums; } .ds-main { display: grid; gap: 0.125rem; } .ds-title { font-size: 1.1875rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; } .ds-desc { color: var(--ink-2, oklch(0.44 0.026 165)); font-size: 0.9375rem; line-height: 1.4; } .ds-time { color: var(--ink-2, oklch(0.44 0.026 165)); font-size: 0.9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-entry:hover .ds-title { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--chanterelle, oklch(0.82 0.15 80)); text-underline-offset: 0.18em; }"
+    },
+    {
+      "name": "Ingredient Row",
+      "kind": "custom",
+      "refersTo": "ingredient-row",
+      "description": "Check-off row with quantities on a strict right-aligned column.",
+      "html": "<ul class=\"ds-ingr\"><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\" checked><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-qty\">2½</span><span class=\"ds-unit\">ss</span><span class=\"ds-name\">olivenolje</span></label></li><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\"><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-qty\">375</span><span class=\"ds-unit\">g</span><span class=\"ds-name\">røde linser, skylt</span></label></li></ul>",
+      "css": ".ds-ingr { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.375rem max-content max-content minmax(0, 1fr); column-gap: 0.625rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; color: var(--ink, oklch(0.24 0.028 165)); } .ds-ingr > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; } .ds-ing { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; min-height: 2.875rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule, oklch(0.88 0.012 160)); cursor: pointer; position: relative; } .ds-check { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-tick { align-self: center; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); border-radius: 5px; color: transparent; transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-ing:hover .ds-tick { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-check:focus-visible + .ds-tick { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 2px; } .ds-check:checked + .ds-tick { background: var(--spruce, oklch(0.43 0.075 160)); border-color: var(--spruce, oklch(0.43 0.075 160)); color: var(--on-spruce, oklch(0.98 0.006 155)); } .ds-qty { min-width: 2.5ch; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-unit { color: var(--ink-2, oklch(0.44 0.026 165)); } .ds-check:checked ~ .ds-qty, .ds-check:checked ~ .ds-unit, .ds-check:checked ~ .ds-name { color: var(--ink-3, oklch(0.58 0.018 165)); } .ds-check:checked ~ .ds-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }"
+    },
+    {
+      "name": "Step Marker",
+      "kind": "custom",
+      "refersTo": "step-mark",
+      "description": "Signature: upcoming, current (chanterelle flag) and done (spruce check) method steps.",
+      "html": "<ol class=\"ds-steps\"><li class=\"ds-step is-done\"><button type=\"button\" class=\"ds-mark\" aria-pressed=\"false\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></button><p class=\"ds-text\">Varm oljen og fres løken.</p></li><li class=\"ds-step is-current\"><button type=\"button\" class=\"ds-mark\" aria-pressed=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 21V4\"/><path d=\"M5 4h11l-2 4 2 4H5\"/></svg></button><p class=\"ds-text\">Kok opp og la suppen småkoke i <button type=\"button\" class=\"ds-timer-link\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>20 minutter</button>.</p></li><li class=\"ds-step\"><button type=\"button\" class=\"ds-mark\" aria-pressed=\"false\">3</button><p class=\"ds-text\">Smak til med salt og pepper.</p></li></ol>",
+      "css": ".ds-steps { list-style: none; margin: 0; padding: 0 0.75rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; color: var(--ink, oklch(0.24 0.028 165)); } .ds-step { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: 1rem; padding: 1.125rem 0.75rem; margin: 0 -0.75rem; border-top: 1px solid transparent; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1); } .ds-step + .ds-step { border-top: 1px solid var(--rule, oklch(0.88 0.012 160)); } .ds-mark { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; background: none; color: inherit; cursor: pointer; border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); border-radius: 50%; font: inherit; font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-mark:hover { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-mark:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-text { margin: 0; max-width: 65ch; font-size: 1.125rem; line-height: 1.6; padding-top: 0.45rem; } .ds-step.is-done .ds-text { color: var(--ink-3, oklch(0.58 0.018 165)); } .ds-step.is-done .ds-mark { border-color: var(--spruce, oklch(0.43 0.075 160)); color: var(--spruce, oklch(0.43 0.075 160)); } .ds-step.is-current { background: var(--chanterelle-wash, oklch(0.95 0.055 88)); border-radius: 8px; } .ds-step.is-current, .ds-step.is-current + .ds-step { border-top-color: transparent; } .ds-step.is-current .ds-mark { background: var(--chanterelle, oklch(0.82 0.15 80)); border-color: var(--chanterelle, oklch(0.82 0.15 80)); color: var(--on-chanterelle, oklch(0.3 0.06 65)); } .ds-timer-link { display: inline-flex; align-items: center; gap: 0.25em; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--spruce, oklch(0.43 0.075 160)); font-weight: 620; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; border-radius: 4px; } .ds-timer-link:hover { text-decoration-style: solid; } .ds-timer-link:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Timer Chip",
+      "kind": "chip",
+      "refersTo": "timer-chip",
+      "description": "Running (ink) and finished (chanterelle) countdowns in the cook bar.",
+      "html": "<div class=\"ds-timers\"><button type=\"button\" class=\"ds-timer\"><span class=\"ds-tl\">Steg 3</span><span class=\"ds-tc\">19:42</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button><button type=\"button\" class=\"ds-timer is-done\"><span class=\"ds-tl\">Steg 1</span><span class=\"ds-tc\">Ferdig</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>",
+      "css": ".ds-timers { display: flex; flex-wrap: wrap; gap: 0.5rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; } .ds-timer { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.75rem 0 1rem; border: 0; cursor: pointer; border-radius: 999px; background: var(--ink, oklch(0.24 0.028 165)); color: var(--paper, oklch(0.975 0.006 155)); font: inherit; font-size: 0.9375rem; } .ds-timer:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-tl { font-weight: 500; opacity: 0.8; } .ds-tc { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.5ch; } .ds-timer.is-done { background: var(--chanterelle, oklch(0.82 0.15 80)); color: var(--on-chanterelle, oklch(0.3 0.06 65)); }"
+    },
+    {
+      "name": "Keep-Screen-On Switch",
+      "kind": "input",
+      "refersTo": "wake-switch",
+      "description": "Wake Lock toggle in the cook bar; spruce track when on.",
+      "html": "<button type=\"button\" class=\"ds-wake is-on\" aria-pressed=\"true\"><span class=\"ds-switch\" aria-hidden=\"true\"></span>Hold skjermen på</button>",
+      "css": ".ds-wake { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; cursor: pointer; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-weight: 560; font-size: 0.9375rem; color: var(--ink-2, oklch(0.44 0.026 165)); white-space: nowrap; } .ds-wake:focus-visible { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 3px; border-radius: 4px; } .ds-wake.is-on { color: var(--ink, oklch(0.24 0.028 165)); } .ds-switch { position: relative; width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--rule, oklch(0.88 0.012 160)); border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch::after { content: \"\"; position: absolute; top: 2px; left: 2px; width: 1.0625rem; height: 1.0625rem; border-radius: 50%; background: var(--paper, oklch(0.975 0.006 155)); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); } .ds-wake.is-on .ds-switch { background: var(--spruce, oklch(0.43 0.075 160)); border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-wake.is-on .ds-switch::after { transform: translateX(1rem); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Household Field Guide",
+    "overview": "**Creative North Star: \"The Household Field Guide\"**\n\nMat reads like a field guide to the household's own food. Every recipe is a numbered entry in a ruled key, found by name or tag and identified at a glance. Nothing sits in a card and nothing floats. The page is cool paper white, or spruce night in the dark scheme. Spruce-green ink carries the structure. Chanterelle yellow appears only where the cook is right now.\n\nDensity is calm, with type sized for a phone propped at arm's length. One grotesk face does all the work, and weight carries the hierarchy, from a heavy recipe title that wins the page down to quiet grey labels. Every number is set in tabular figures so quantities, times and entry numbers line up. Hairline rules divide rows the way a printed key would. A heavier ink rule opens each section.\n\nState is shown as a mark on the page: a filled tick, struck-through text, a check in a circle, a planted flag. Motion is brief and functional (150 to 250ms colour and position transitions on one ease-out curve). It turns off completely under reduced motion. The system has no decorative animation, glow or pulse.",
+    "keyCharacteristics": [
+      "One typeface (Schibsted Grotesk, variable 400 to 900) with tabular figures for every number.",
+      "Flat paper with ruled rows. No cards, no shadows, no tinted panels except the current step.",
+      "Spruce for structure and confirmed state, chanterelle only for \"you are here\".",
+      "Strict columns: quantities right-aligned in their own column, entry numbers in a fixed 3ch column.",
+      "Large touch targets (44px) on every cooking control. Cooking controls sit in a sticky bottom bar.",
+      "Full light and dark parity through the same token names."
+    ],
+    "rules": [
+      {
+        "name": "The Chanterelle Rule",
+        "body": "Yellow means \"you are here\" and nothing else: the current step, the selected tag, the timer that just finished, the row under the pointer. Never use it for decoration, branding or emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mark Not Hue Rule",
+        "body": "A state change adds a mark. Done ingredients get a filled tick and a strike. Done steps get a check and drop to Lichen Grey. The current step gets a flag. Do not signal state by colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Schibsted Grotesk is the only typeface. Hierarchy comes from weight, size and tracking, never from a second family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number (quantity, entry number, time, count, timer clock) is set in tabular figures so columns of numbers align.",
+        "section": "typography"
+      },
+      {
+        "name": "The Title Wins Rule",
+        "body": "On a recipe page only the title is display-sized. Nothing small sits above it. The entry number is a fact in the meta line, not a label over the heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Strict Column Rule",
+        "body": "Ingredient quantities are right-aligned in their own column on a shared subgrid, with units and names in the columns that follow. Quantities from every row line up on one edge, including when scaled.",
+        "section": "layout"
+      },
+      {
+        "name": "The Arm's Length Rule",
+        "body": "Every cooking control (step marks, stepper buttons, the switch row, quiet buttons, timer chips) is at least 44px (`target`) in its tappable dimension. Ingredient rows are at least 46px tall and the whole row is tappable.",
+        "section": "layout"
+      },
+      {
+        "name": "The Ruled Key Rule",
+        "body": "Separate things the way a printed key would: a 1px hairline between rows, a 2px ink rule above a section heading. Never use a card, a box or a drop shadow to group content.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the token names (`paper`, `ink`, `ink-2`, `ink-3`, `rule`, `rule-strong`, `spruce`, `chanterelle`, `chanterelle-wash`) so the light and night schemes switch together.",
+      "Do keep chanterelle to \"you are here\" states only (current step, selected tag, finished timer, hovered entry).",
+      "Do show state with a mark (tick, strike, check, flag) and back it with the right ARIA state (`aria-pressed`, `aria-current`).",
+      "Do set every number in tabular figures and right-align quantities in their own column.",
+      "Do make every cooking control at least 44px (`target`) and keep cook-mode controls in the sticky bottom bar.",
+      "Do separate rows with 1px hairlines and open sections with a 2px ink rule over the heading.",
+      "Do keep transitions on the one ease-out curve at 150 to 250ms, and let reduced motion turn them off.",
+      "Do keep a recipe photo beside or after the title, never above it."
+    ],
+    "donts": [
+      "Don't put an eyebrow, kicker or small label above a heading. The entry number belongs in the meta line, not over the title.",
+      "Don't use coloured side bars or border-left accents to mark a row, a note or the current step. The current step uses a full wash and a flag, nothing on its edge.",
+      "Don't use pulsing outlines, glows or looping animation, including on a running or finished timer.",
+      "Don't repeat the same filler term or label across a screen. Say a thing once, in Norwegian.",
+      "Don't put recipes in a photo-card grid or use cards, boxed panels or drop shadows to group content.",
+      "Don't add a second typeface or use colour alone to show that something is done."
+    ]
+  }
+}

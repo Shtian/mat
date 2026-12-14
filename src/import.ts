@@ -73,7 +73,7 @@ function parseYield(v: unknown): { servings?: number; servingsUnit?: string } {
     if (typeof value === "string") {
       const m = value.match(/(\d+(?:[.,]\d+)?)\s*(.*)/);
       if (m) {
-        const unit = clean(m[2]).replace(/^\(|\)$/g, "");
+        const unit = clean(m[2]).replace(/^\(|\)$/g, "").toLowerCase();
         return { servings: Number((m[1] as string).replace(",", ".")), servingsUnit: unit || undefined };
       }
     }

@@ -218,7 +218,6 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe }> = ({ asset
 
         <div class="cookbar" role="region" aria-label="Matlaging">
           <div class="cookbar-row">
-            <div class="timers" data-timers aria-live="polite" hidden />
             <div class="stepper" data-stepper data-servings={r.servings ?? undefined}>
               <button type="button" class="icon-button" data-step-servings="-1" aria-label="Færre porsjoner">
                 <Icon name="minus" />
@@ -230,6 +229,7 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe }> = ({ asset
                 <Icon name="plus" />
               </button>
             </div>
+            <div class="timers" data-timers aria-live="polite" hidden />
             <button type="button" class="wake-toggle" data-wake aria-pressed="false" hidden>
               <span class="switch" aria-hidden="true" />
               <span class="wake-long">Hold skjermen på</span>
