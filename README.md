@@ -53,10 +53,10 @@ One-time setup:
 The image is public (it inherits the public repo's visibility), so Coolify and the poller pull it without credentials.
 
 1. **Create the app.** In Coolify, add a **Docker Image** resource with `ghcr.io/shtian/mat:latest`, port `3000`.
-2. **Storage.** Add a persistent volume mounted at `/data`. Keep 1 replica (SQLite has one writer).
-3. **Environment.** Set `PUBLIC_URL=https://mat.shtian.info`. Optionally `MAT_API_TOKEN`. Later, `DATABASE_URL=postgres://...` after copying the data.
+2. **Database.** Production uses Postgres: set `DATABASE_URL=postgres://...` (URL-encode special characters in the password). The app creates its tables on start and stores images in the database, so no volume is needed. Without `DATABASE_URL` it falls back to SQLite in `/data`, which then needs a persistent volume and 1 replica.
+3. **Environment.** Set `PUBLIC_URL=https://mat.shtian.info` and `MAT_API_TOKEN` (agents need the same token for writes).
 4. **Domain.** Set the domain to `https://mat.shtian.info`, the same way the inflation-station app is set up, so Traefik gets the Let's Encrypt certificate through Cloudflare. In Cloudflare, add `mat` with the same kind of record the inflation-station hostname uses (a DNS-only record pointing at the VM's Tailscale address keeps it tailnet-only).
-5. **Health check.** Under Configuration → Healthcheck, choose *Container command*: `bun -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"`. Coolify ignores the image `HEALTHCHECK` for Docker Image resources; with its own check enabled, a broken release never replaces a working one. Leave host port mapping and a fixed container name off, or Coolify skips the rolling update.
+5. **Health check.** Under Configuration → Healthcheck, choose *Container command*: `bun src/healthcheck.ts` (the field rejects quotes, so the check lives in a file). Coolify ignores the image `HEALTHCHECK` for Docker Image resources; with its own check enabled, a broken release never replaces a working one. Leave host port mapping and a fixed container name off, or Coolify skips the rolling update.
 6. **Deploy poller.** On the VM, as root, from a checkout of this repo:
 
    ```sh
@@ -78,4 +78,4 @@ The image is public (it inherits the public repo's visibility), so Coolify and t
 
 **Rolling back:** set the Coolify app's image tag to an older `sha-<commit>` and redeploy. Set it back to `latest` once the fix is pushed.
 
-**Backups:** `GET /api/export` returns every recipe as JSON. The SQLite file lives in the `/data` volume.
+**Backups:** `GET /api/export` returns every recipe as JSON. The database itself is backed up wherever the Postgres server is.
