@@ -57,7 +57,13 @@ The image is public (it inherits the public repo's visibility), so Coolify and t
 3. **Environment.** Set `PUBLIC_URL=https://mat.shtian.info` and `MAT_API_TOKEN` (agents need the same token for writes).
 4. **Domain.** Set the domain to `https://mat.shtian.info`, the same way the inflation-station app is set up, so Traefik gets the Let's Encrypt certificate through Cloudflare. In Cloudflare, add `mat` with the same kind of record the inflation-station hostname uses (a DNS-only record pointing at the VM's Tailscale address keeps it tailnet-only).
 5. **Health check.** Under Configuration → Healthcheck, choose *Container command*: `bun src/healthcheck.ts` (the field rejects quotes, so the check lives in a file). Coolify ignores the image `HEALTHCHECK` for Docker Image resources; with its own check enabled, a broken release never replaces a working one. Leave host port mapping and a fixed container name off, or Coolify skips the rolling update.
-6. **Deploy poller.** On the VM, as root, from a checkout of this repo:
+6. **Deploy poller.** On the VM as root (Coolify → Servers → localhost → Terminal works), either run the installer, which reuses the inflation-station poller's token:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Shtian/mat/main/scripts/coolify/install-poller.sh | bash
+   ```
+
+   or do it by hand from a checkout of this repo:
 
    ```sh
    install -m 755 scripts/coolify/deploy-poller.sh /usr/local/bin/mat-deploy-poller
