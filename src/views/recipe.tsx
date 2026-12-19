@@ -1,4 +1,5 @@
 import type { FC } from "hono/jsx";
+import type { LogEntry } from "../db";
 import { parseIngredient, scaleIngredient } from "../quantity";
 import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
 import { findTimers } from "../timers";
@@ -6,6 +7,8 @@ import { Icon } from "./icons";
 import { Layout, Masthead } from "./layout";
 
 const dateFormat = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long", year: "numeric" });
+// Log dates are calendar days (YYYY-MM-DD), so format them without shifting time zones.
+const dayFormat = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 function hostOf(url?: string): string | undefined {
   if (!url) return undefined;
@@ -82,10 +85,25 @@ const Notes: FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boolean }> = ({
+const CookingLog: FC<{ entries: LogEntry[] }> = ({ entries }) => (
+  <section class="notes cooking-log" aria-labelledby="log-heading">
+    <h2 id="log-heading">Historikk</h2>
+    <ol class="log">
+      {entries.map((e) => (
+        <li>
+          <time datetime={e.date}>{dayFormat.format(new Date(`${e.date}T00:00:00Z`))}</time>
+          <Notes text={e.text} />
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
+export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boolean; log?: LogEntry[] }> = ({
   assetVersion,
   recipe: r,
   planned,
+  log = [],
 }) => {
   const decimal = r.language && r.language !== "nb" && r.language !== "no" && r.language !== "nn" ? "." : ",";
   const min = totalMinutes(r);
@@ -246,6 +264,8 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
             <Notes text={r.notes} />
           </section>
         ) : null}
+
+        {log.length ? <CookingLog entries={log} /> : null}
 
         <footer class="recipe-foot">
           <p>

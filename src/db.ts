@@ -20,10 +20,27 @@ export type Store = {
   /** Puts a recipe on the plan, or renews its date if it is already there. */
   addToPlan(recipeId: number): Promise<PlanEntry>;
   removeFromPlan(recipeId: number): Promise<boolean>;
+  /** A recipe's cooking log, newest first. */
+  listLog(recipeId: number): Promise<LogEntry[]>;
+  addLog(recipeId: number, entry: { date: string; text: string }): Promise<LogEntry>;
+  removeLog(recipeId: number, entryId: number): Promise<boolean>;
   close(): Promise<void>;
 };
 
 export type PlanEntry = { recipeId: number; addedAt: string };
+
+/** Something learned or noted while cooking a recipe. `date` is YYYY-MM-DD. */
+export type LogEntry = { id: number; recipeId: number; date: string; text: string; createdAt: string };
+
+type LogRow = { id: number | string; recipe_id: number | string; date: string; text: string; created_at: string };
+
+const toLogEntry = (r: LogRow): LogEntry => ({
+  id: Number(r.id),
+  recipeId: Number(r.recipe_id),
+  date: r.date,
+  text: r.text,
+  createdAt: r.created_at,
+});
 
 type Row = { id: number | string; slug: string; data: string; created_at: string; updated_at: string };
 
@@ -60,6 +77,13 @@ export async function openStore(url: string): Promise<Store> {
       recipe_id INTEGER PRIMARY KEY,
       added_at TEXT NOT NULL
     )`;
+    await db`CREATE TABLE IF NOT EXISTS cooking_log (
+      id SERIAL PRIMARY KEY,
+      recipe_id INTEGER NOT NULL,
+      date TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )`;
   } else {
     await db`PRAGMA journal_mode = WAL`;
     await db`CREATE TABLE IF NOT EXISTS recipes (
@@ -79,7 +103,15 @@ export async function openStore(url: string): Promise<Store> {
       recipe_id INTEGER PRIMARY KEY,
       added_at TEXT NOT NULL
     )`;
+    await db`CREATE TABLE IF NOT EXISTS cooking_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recipe_id INTEGER NOT NULL,
+      date TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )`;
   }
+  await db`CREATE INDEX IF NOT EXISTS cooking_log_recipe ON cooking_log (recipe_id)`;
 
   async function uniqueSlug(title: string, ownId?: number): Promise<string> {
     const base = slugify(title);
@@ -124,6 +156,7 @@ export async function openStore(url: string): Promise<Store> {
     async remove(id) {
       const rows = (await db`DELETE FROM recipes WHERE id = ${id} RETURNING data`) as Array<{ data: string }>;
       await db`DELETE FROM plan WHERE recipe_id = ${id}`;
+      await db`DELETE FROM cooking_log WHERE recipe_id = ${id}`;
       return rows.length > 0;
     },
     async putImage(image) {
@@ -159,6 +192,21 @@ export async function openStore(url: string): Promise<Store> {
     },
     async removeFromPlan(recipeId) {
       const rows = (await db`DELETE FROM plan WHERE recipe_id = ${recipeId} RETURNING recipe_id`) as unknown[];
+      return rows.length > 0;
+    },
+    async listLog(recipeId) {
+      const rows = (await db`SELECT * FROM cooking_log WHERE recipe_id = ${recipeId}
+        ORDER BY date DESC, id DESC`) as LogRow[];
+      return rows.map(toLogEntry);
+    },
+    async addLog(recipeId, { date, text }) {
+      const rows = (await db`INSERT INTO cooking_log (recipe_id, date, text, created_at)
+        VALUES (${recipeId}, ${date}, ${text}, ${new Date().toISOString()}) RETURNING *`) as LogRow[];
+      return toLogEntry(rows[0] as LogRow);
+    },
+    async removeLog(recipeId, entryId) {
+      const rows = (await db`DELETE FROM cooking_log WHERE id = ${entryId} AND recipe_id = ${recipeId}
+        RETURNING id`) as unknown[];
       return rows.length > 0;
     },
     async close() {

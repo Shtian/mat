@@ -27,6 +27,14 @@ type ImageFetcher = typeof fetchImage;
 export const PLAN_DAYS = 7;
 const DAY = 24 * 3600 * 1000;
 
+const logInput = z.object({
+  text: z.string().trim().min(1).max(4000),
+  date: z.iso.date().optional(),
+});
+
+/** Today's date in the owner's time zone, as YYYY-MM-DD. */
+const osloToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" });
+
 export type Planned = { recipe: Recipe; addedAt: string; until: string };
 
 export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchRecipe?: typeof fetchRecipe }) {
@@ -127,7 +135,8 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     if (!r) return c.notFound();
     if (r.slug !== ref) return c.redirect(`/oppskrift/${r.slug}`, 301);
     const planned = (await weekPlan([r])).some((p) => p.recipe.id === r.id);
-    return c.html(<RecipePage assetVersion={assetVersion} recipe={r} planned={planned} />);
+    const log = await store.listLog(r.id);
+    return c.html(<RecipePage assetVersion={assetVersion} recipe={r} planned={planned} log={log} />);
   });
 
   // The one write the website makes: the "Denne uka" button on a recipe page.
@@ -205,7 +214,9 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
   });
 
   app.get("/api/export", async (c) => {
-    return c.json({ exportedAt: new Date().toISOString(), recipes: (await store.list()).map((r) => withUrl(c, r)) });
+    const recipes = await store.list();
+    const withLog = await Promise.all(recipes.map(async (r) => ({ ...withUrl(c, r), log: await store.listLog(r.id) })));
+    return c.json({ exportedAt: new Date().toISOString(), recipes: withLog });
   });
 
   app.get("/api/plan", async (c) => {
@@ -259,6 +270,29 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     await store.remove(current.id);
     if (current.imageId) await store.removeImage(current.imageId);
     return c.json({ deleted: current.id });
+  });
+
+  app.get("/api/recipes/:ref/log", async (c) => {
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
+    return c.json({ id: r.id, log: await store.listLog(r.id) });
+  });
+
+  app.post("/api/recipes/:ref/log", async (c) => {
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
+    const body = logInput.parse(await c.req.json());
+    return c.json(await store.addLog(r.id, { text: body.text, date: body.date ?? osloToday() }), 201);
+  });
+
+  app.delete("/api/recipes/:ref/log/:entry", async (c) => {
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
+    const entry = Number(c.req.param("entry"));
+    if (!Number.isInteger(entry) || !(await store.removeLog(r.id, entry))) {
+      return c.json({ error: "Fant ikke loggføringen" }, 404);
+    }
+    return c.json({ deleted: entry });
   });
 
   app.put("/api/recipes/:ref/image", async (c) => {

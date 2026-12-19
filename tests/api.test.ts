@@ -28,7 +28,7 @@ for (const [name, url] of targets) {
         // Bun.SQL tagged templates; reset between tests.
         const { SQL } = await import("bun");
         const db = new SQL(url);
-        await db`TRUNCATE recipes, images, plan RESTART IDENTITY`;
+        await db`TRUNCATE recipes, images, plan, cooking_log RESTART IDENTITY`;
         await db.close();
       }
       app = createApp({
@@ -203,6 +203,61 @@ for (const [name, url] of targets) {
       expect(await store.listPlan(new Date(Date.now() - 1000).toISOString())).toHaveLength(1);
       expect(await store.listPlan(new Date(Date.now() + 1000).toISOString())).toEqual([]);
       expect((await (await app.request("/api/plan")).json()).plan).toEqual([]);
+    });
+
+    test("cooking log: entries are added, listed newest first and removed", async () => {
+      await call("POST", "/api/recipes", soup);
+      expect((await call("POST", "/api/recipes/1/log", { text: "Hei" }, "wrong")).status).toBe(401);
+      expect((await call("POST", "/api/recipes/finnes-ikke/log", { text: "Hei" })).status).toBe(404);
+      expect((await call("POST", "/api/recipes/1/log", { text: "  " })).status).toBe(400);
+      expect((await call("POST", "/api/recipes/1/log", { text: "Hei", date: "19.12.2026" })).status).toBe(400);
+
+      const first = await call("POST", "/api/recipes/linsesuppe-med-sitron/log", {
+        text: "Doblet porsjonen. Trengte 5 minutter ekstra.",
+        date: "2026-11-02",
+      });
+      expect(first.status).toBe(201);
+      expect(await first.json()).toMatchObject({
+        id: 1,
+        recipeId: 1,
+        date: "2026-11-02",
+        text: "Doblet porsjonen. Trengte 5 minutter ekstra.",
+      });
+      const today = await (await call("POST", "/api/recipes/1/log", { text: "Mer sitron til slutt." })).json();
+      expect(today.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      await call("POST", "/api/recipes/1/log", { text: "Prøvde gule linser.", date: "2026-11-20" });
+
+      const log = await (await app.request("/api/recipes/linsesuppe-med-sitron/log")).json();
+      expect(log.log.map((e: { text: string }) => e.text)).toEqual([
+        "Mer sitron til slutt.",
+        "Prøvde gule linser.",
+        "Doblet porsjonen. Trengte 5 minutter ekstra.",
+      ]);
+
+      expect((await call("DELETE", "/api/recipes/1/log/3", undefined, "wrong")).status).toBe(401);
+      expect(await (await call("DELETE", "/api/recipes/1/log/3")).json()).toEqual({ deleted: 3 });
+      expect((await call("DELETE", "/api/recipes/1/log/3")).status).toBe(404);
+      expect((await (await app.request("/api/recipes/1/log")).json()).log).toHaveLength(2);
+    });
+
+    test("cooking log on the recipe page, in the export, and gone with the recipe", async () => {
+      await call("POST", "/api/recipes", soup);
+      expect(await (await app.request("/oppskrift/linsesuppe-med-sitron")).text()).not.toContain("Historikk");
+
+      await call("POST", "/api/recipes/1/log", { text: "Doblet porsjonen.", date: "2026-11-02" });
+      await call("POST", "/api/recipes/1/log", { text: "Litt <mer> sitron.", date: "2026-12-19" });
+      const page = await (await app.request("/oppskrift/linsesuppe-med-sitron")).text();
+      expect(page).toContain("Historikk");
+      expect(page).toContain('<time datetime="2026-12-19">19. desember 2026</time>');
+      expect(page).toContain("Litt &lt;mer&gt; sitron.");
+      expect(page.indexOf("Litt &lt;mer&gt;")).toBeLessThan(page.indexOf("Doblet porsjonen."));
+
+      const exported = await (await app.request("/api/export")).json();
+      expect(exported.recipes[0].log.map((e: { date: string }) => e.date)).toEqual(["2026-12-19", "2026-11-02"]);
+
+      await call("DELETE", "/api/recipes/1");
+      await call("POST", "/api/recipes", soup);
+      expect((await (await app.request("/api/recipes/linsesuppe-med-sitron/log")).json()).log).toEqual([]);
     });
 
     test("raw image upload", async () => {

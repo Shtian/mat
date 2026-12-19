@@ -96,6 +96,18 @@ describe("MCP", () => {
     expect((await call("get_plan")).structuredContent.plan).toEqual([]);
   });
 
+  test("cooking log tools", async () => {
+    await call("create_recipe", { recipe: { title: "Surkål", ingredients: ["1 kål"], steps: ["Kok i 1 time."] } });
+    const added = await call("add_log_entry", { ref: "surkal", text: "Mer karve neste gang.", date: "2026-12-19" });
+    expect(added.isError).toBe(false);
+    expect(added.structuredContent).toMatchObject({ date: "2026-12-19", text: "Mer karve neste gang." });
+    const log = await call("get_log", { ref: "surkal" });
+    expect(log.structuredContent.log.map((e: any) => e.text)).toEqual(["Mer karve neste gang."]);
+    const removed = await call("remove_log_entry", { ref: "surkal", entryId: added.structuredContent.id });
+    expect(removed.isError).toBe(false);
+    expect((await call("get_log", { ref: "surkal" })).structuredContent.log).toEqual([]);
+  });
+
   test("validation errors come back as tool errors", async () => {
     const res = await call("create_recipe", { recipe: { title: "" } });
     expect(res.isError).toBe(true);

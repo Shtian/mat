@@ -1,6 +1,6 @@
 ---
 name: mat
-description: Save, edit, find and plan recipes in the owner's recipe collection "Mat" (mat.shtian.info). Use when the owner asks to save a recipe from a URL, photo or pasted text, change an existing recipe, find one they have saved, or plan what to cook this week ("lagre oppskrift", "legg til i Mat", "finn oppskriften på ...", "jeg skal lage ... denne uka", "hva skal vi ha til middag denne uka").
+description: Save, edit, find and plan recipes in the owner's recipe collection "Mat" (mat.shtian.info), and keep a cooking log per recipe. Use when the owner asks to save a recipe from a URL, photo or pasted text, change an existing recipe, find one they have saved, plan what to cook this week, or note a tip from cooking a recipe ("lagre oppskrift", "legg til i Mat", "finn oppskriften på ...", "jeg skal lage ... denne uka", "hva skal vi ha til middag denne uka", "notér på lasagnen at ...", "neste gang ...").
 ---
 
 # Mat
@@ -30,6 +30,9 @@ Transcribe it faithfully into the documented format and `POST /api/recipes`. Don
 
 **Plan the week**
 When the owner says they will cook something this week, find it and `PUT /api/plan/{id}` (no body). It shows under «Denne uka» on the front page for 7 days. If they ask you to suggest dinners, search the collection, propose a few, and plan the ones they accept. `GET /api/plan` lists what is planned; `DELETE /api/plan/{id}` takes one off. Planning never changes the recipe.
+
+**Log a tip from cooking**
+When the owner tells you something they learned or noticed while cooking a recipe, find it and `POST /api/recipes/{id}/log` with `{"text": "...", "date": "YYYY-MM-DD"}` (the day they cooked it; omit for today). Keep their words. It shows under «Historikk» on the recipe page, newest first. `GET /api/recipes/{id}/log` lists the entries. Don't rewrite the recipe or its `notes` unless they ask for the recipe itself to change; a log entry is the default.
 
 Always end by giving the owner the recipe's `url`. Delete only when asked explicitly.
 

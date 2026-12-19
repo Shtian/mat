@@ -25,6 +25,7 @@ Workflows:
 - Edit: get_recipe, change only what was asked, then update_recipe with the whole recipe, or patch_recipe for a few top-level fields. Arrays are replaced, never merged.
 - Find: search_recipes (all words must match; Norwegian letters are folded, so "rodbet" finds "rødbet").
 - Week plan: when the owner says they will cook something this week (or asks you to pick dinners), find the recipes and add_to_plan each one. They show under "Denne uka" on the front page for 7 days. get_plan lists them; remove_from_plan takes one off. Planning does not change the recipe.
+- Cooking log: when the owner tells you something they learned or noticed while cooking a recipe ("neste gang: mer sitron", "doblet og trengte 10 min ekstra"), find the recipe and add_log_entry with their words, dated the day they cooked it. It shows under "Historikk" on the recipe page. Do not fold it into the recipe or its notes unless they ask you to change the recipe itself.
 Always give the owner the recipe's url when you are done. Check list_tags and reuse existing tags.
 
 Recipe format rules:
@@ -135,6 +136,37 @@ export const tools: Tool[] = [
     inputSchema: obj({ ref }, ["ref"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (a, api) => api("DELETE", `/api/plan/${enc(str(a.ref))}`),
+  },
+  {
+    name: "get_log",
+    description:
+      "List a recipe's cooking log (\"Historikk\" on the recipe page): dated tips and notes from times the owner cooked it, newest first.",
+    inputSchema: obj({ ref }, ["ref"]),
+    annotations: readOnly,
+    run: (a, api) => api("GET", `/api/recipes/${enc(str(a.ref))}/log`),
+  },
+  {
+    name: "add_log_entry",
+    description:
+      "Add a dated entry to a recipe's cooking log, e.g. a tip the owner learned while cooking it. The recipe itself is not changed. `date` defaults to today.",
+    inputSchema: obj(
+      {
+        ref,
+        text: { type: "string", description: "What the owner noted, in their words. Blank lines separate paragraphs." },
+        date: { type: "string", format: "date", description: "The day it was cooked, YYYY-MM-DD. Omit for today." },
+      },
+      ["ref", "text"],
+    ),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: (a, api) =>
+      api("POST", `/api/recipes/${enc(str(a.ref))}/log`, { text: str(a.text), date: str(a.date) || undefined }),
+  },
+  {
+    name: "remove_log_entry",
+    description: "Delete one cooking log entry by its id (from get_log). Only when the owner asks.",
+    inputSchema: obj({ ref, entryId: { type: "integer", description: "The entry's id." } }, ["ref", "entryId"]),
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    run: (a, api) => api("DELETE", `/api/recipes/${enc(str(a.ref))}/log/${Number(a.entryId)}`),
   },
   {
     name: "set_recipe_image",

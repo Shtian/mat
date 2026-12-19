@@ -1092,6 +1092,27 @@ img {
   margin-top: 0.25rem;
 }
 
+.cooking-log .log {
+  max-width: var(--measure);
+}
+
+.cooking-log .log > li {
+  margin-top: 1.25rem;
+}
+
+.cooking-log time {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.cooking-log .log > li > p:first-of-type,
+.cooking-log .log > li > ul:first-of-type {
+  margin-top: 0.25rem;
+}
+
 .recipe-foot {
   display: flex;
   flex-wrap: wrap;
