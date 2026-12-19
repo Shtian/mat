@@ -1,4 +1,5 @@
 import type { Child, FC } from "hono/jsx";
+import { Icon } from "./icons";
 
 export type LayoutProps = {
   title: string;
@@ -35,7 +36,8 @@ export const Layout: FC<LayoutProps> = ({ title, description, assetVersion, chil
 
 export const Masthead: FC<{ back?: boolean; children?: Child }> = ({ back, children }) => (
   <header class="masthead">
-    <a class="wordmark" href="/" aria-label={back ? "Tilbake til alle oppskrifter" : "Mat, alle oppskrifter"}>
+    <a class="wordmark" href="/" aria-label={back ? "Mat, tilbake til oppskriftene" : "Mat, alle oppskrifter"}>
+      {back ? <Icon name="back" /> : null}
       Mat
     </a>
     {children}

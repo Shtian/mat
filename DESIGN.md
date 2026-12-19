@@ -12,9 +12,9 @@ colors:
   paper-sunk: "oklch(0.948 0.01 155)"
   ink: "oklch(0.24 0.028 165)"
   ink-2: "oklch(0.44 0.026 165)"
-  ink-3: "oklch(0.58 0.018 165)"
+  ink-3: "oklch(0.54 0.018 165)"
   rule: "oklch(0.88 0.012 160)"
-  rule-strong: "oklch(0.72 0.02 160)"
+  rule-strong: "oklch(0.63 0.02 160)"
   spruce-night: "oklch(0.78 0.085 160)"
   spruce-hover-night: "oklch(0.85 0.08 160)"
   on-spruce-night: "oklch(0.18 0.02 165)"
@@ -27,7 +27,7 @@ colors:
   ink-2-night: "oklch(0.78 0.016 160)"
   ink-3-night: "oklch(0.62 0.016 160)"
   rule-night: "oklch(0.31 0.018 165)"
-  rule-strong-night: "oklch(0.46 0.02 165)"
+  rule-strong-night: "oklch(0.51 0.02 165)"
 typography:
   display:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -87,6 +87,10 @@ typography:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 500
+  detail:
+    fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
   caption:
     fontFamily: "Schibsted Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
@@ -267,6 +271,7 @@ A cool, green-tinted neutral paper, ink tinted towards spruce, and one warm mush
 - **Body** (400, 1.0625rem, line-height 1.55): ingredients, notes, default text.
 - **Fact** (620, 1.0625rem, tabular): the values in the meta line (number, time, yield, source).
 - **Label** (500, 0.9375rem): tag links, quiet buttons, the hit count, timer chips, footer text.
+- **Detail** (0.875rem) for index numbers, compact times and preparation details.
 - **Caption** (400, 0.8125rem): fact labels (Nr., Tid, Gir, Kilde) and tag counts.
 
 ### Named Rules
@@ -280,20 +285,20 @@ A cool, green-tinted neutral paper, ink tinted towards spruce, and one warm mush
 
 All content sits in one centred container (76rem max) with a side gutter of 16px on phones and 32px from 700px.
 
-**Collection index.** The search field (max 44rem) has an underline instead of a box. Below it is a wrapping row of tag links. Results are ruled rows grouped by first letter, with the letter in a 4rem left column from 800px and stacked above the group on phones. Each row is a grid: entry number (3ch), title with an optional two-line description, total time on the right, and an optional 64px square thumbnail. When a group has no images, the thumbnail column disappears. Below 560px the number is hidden, the time drops under the title, and the thumbnail shrinks to 56px.
+**Collection index.** The search field (max 44rem) has an underline instead of a box. Below it is a wrapping row of tag links. Longer lists show the five most used tags and “Flere merker”. The active filter always stays visible. Results are ruled rows grouped by first letter, with the letter in a 4rem left column from 800px and stacked above the group on phones. Each row is a grid: entry number (3ch), title with an optional two-line description, total time on the right, and an optional 64px square thumbnail. When a group has no images, the thumbnail column disappears. Below 560px the number is hidden, the time drops under the title, and the thumbnail shrinks to 56px.
 
 **Recipe page.** The head stacks the title, lede, meta line, time breakdown and dot-separated tags. If there is a photo, from 900px it sits beside the title block (1.25fr to 1fr, bottom-aligned) at 4:3, never as a hero above the title. The body is two columns from 900px: ingredients (18 to 23rem, sticky at 1.5rem from the top) and method (fluid), with a 4.5rem gap. On phones they stack. Notes follow at a max of 48rem. A ruled footer holds the dates and print button.
 
-**Cook bar.** A sticky bar at the bottom of the viewport, full-bleed, respecting the safe-area inset. It holds the servings stepper on the left and the keep-screen-on switch on the right. Running timers take their own full-width line above them on narrow screens and sit between them from 900px.
+**Cook bar.** A sticky bar at the bottom of the viewport, full-bleed, respecting the safe-area inset. It holds the servings stepper on the left and the keep-screen-on switch on the right. Running timers take one horizontally scrollable line above them on narrow screens and sit between them on wide screens. On phones, three or more timers stack the label above each countdown to save width.
 
 **Rhythm.** Spacing runs on rem steps (0.25, 0.5, 0.75, 1, 1.25, 1.75, 2.5, 3, 4.5rem). Rows sit on about 0.6 to 1.1rem of vertical padding with hairlines between them. Reading measure is 65ch for steps and notes.
 
-**Breakpoints.** 420px (shorter stepper and switch label), 560px (compact index rows), 700px (wider gutter), 800px (index letter column), 900px (two-column recipe, photo beside title, timers inline).
+**Breakpoints.** 368px (stacked switch label), 480px (shorter stepper and switch label), 560px (compact index rows), 700px (wider gutter), 800px (index letter column), 900px (two-column recipe, photo beside title, timers inline). The last breakpoint uses 52.25rem of available recipe width so enlarged text can keep the stacked layout.
 
 **Print.** The masthead, cook bar, tags and controls are hidden. Colours go to pure black on white, the two-column layout tightens, and ticks, timer icons and the current-step wash are removed.
 
 ### Named Rules
-**The Strict Column Rule.** Ingredient quantities are right-aligned in their own column on a shared subgrid, with units and names in the columns that follow. Quantities from every row line up on one edge, including when scaled.
+**The Strict Column Rule.** Ingredient quantities are right-aligned in their own column on a shared subgrid, with units and names in the columns that follow. Quantities from every row line up on one edge, including when scaled. Below 18rem of available width, the name gets its own line under the amount and unit.
 
 **The Arm's Length Rule.** Every cooking control (step marks, stepper buttons, the switch row, quiet buttons, timer chips) is at least 44px (`target`) in its tappable dimension. Ingredient rows are at least 46px tall and the whole row is tappable.
 
@@ -313,32 +318,32 @@ The page itself is square: rows, sections and the search field are open and edge
 ### Buttons
 Quiet and outlined. No filled primary buttons exist.
 - **Round icon button:** a 44px circle with a 1.5px Strong Hairline outline and a minus or plus line icon. On hover the outline turns spruce. On press it fills with Sunk Paper.
-- **Quiet button:** text plus a 16px icon in Field Grey at label size, 44px tall, with no border or fill. It turns ink on hover. Used for "Start på nytt" (shown only once there is progress) and "Skriv ut".
+- **Quiet button:** text plus a 16px icon in Field Grey at label size, 44px tall, with no border or fill. It turns ink on hover. Used for “Nullstill fremdrift” after the steps and “Skriv ut”. Reset clears the checks and flag. “Angre nullstilling” restores them until the next progress change.
 - **Focus:** every control uses the global spruce focus ring.
 
 ### Chips
-- **Timer chip:** a pill in reversed colours (ink background, paper text), 44px tall. It shows the step label at 80% opacity, the countdown in bold tabular figures, and a close icon. Tapping it stops the timer. When it finishes it turns chanterelle with dark brown text, plays a short chime, vibrates, and the page title changes to "Ferdig: …".
+- **Timer chip:** a pill in reversed colours (ink background, paper text), 44px tall. It shows the step label at 80% opacity, the countdown in bold tabular figures, and a close icon. Tapping it stops the timer. “Angre stopp” restores the original deadline for ten seconds after a stop. A reminder asks the cook to keep the recipe open for alerts. When it finishes it turns chanterelle with dark brown text, plays a short chime, vibrates, and the page title changes to "Ferdig: …".
 - **Tag link:** plain Field Grey text at label size with a small Lichen Grey count. The selected tag turns ink at 600 weight with a 2px chanterelle underline.
 
 ### Inputs / Fields
-- **Search field:** no box. A 2px ink underline, a 22px search icon in Field Grey, and headline-sized input text with a Lichen Grey placeholder. On focus the underline turns spruce over 200ms. Results update live as you type, inside a polite live region.
+- **Search field:** no box. A 2px ink underline, a 22px search icon in Field Grey, and headline-sized input text with a Lichen Grey placeholder. On focus the underline turns spruce over 200ms. Results update live as you type. A polite status message announces the result count or explains how to retry.
 - **Ingredient tick:** a 22px rounded square with a Strong Hairline outline. On hover the outline turns spruce. When checked it fills spruce with a paper check, the quantity, unit and name drop to Lichen Grey, and the name is struck through with a 1.5px line. The whole row is the label. Checks persist per recipe.
-- **Keep-screen-on switch:** a 40 by 24px pill track (Hairline fill, Strong Hairline outline) with a paper thumb, next to the label "Hold skjermen på" (shortened to "Skjerm på" below 420px). When on, the track fills spruce, the thumb slides 1rem over 250ms, and the label turns ink. It only appears when the browser supports Wake Lock.
+- **Keep-screen-on switch:** a 40 by 24px pill track (Hairline fill, Strong Hairline outline) with a paper thumb, next to the label "Hold skjermen på" (shortened to "Skjerm på" up to 480px). When on, the track fills spruce, the thumb slides 1rem over 250ms, and the label turns ink. It only appears when the browser supports Wake Lock.
 - **Servings stepper:** two round icon buttons around a centred tabular value ("4 porsjoner" or "Mengde ×1"). When the amount is scaled, every quantity turns spruce.
 
 ### Navigation
-- **Masthead:** the spruce wordmark on the left, which is also the link back to the index. On the index a Field Grey recipe count sits on the right on the same baseline. There is no menu.
+- **Masthead:** the spruce wordmark on the left, which is also the link back to the index. On the index a Field Grey recipe count sits on the right. Recipes add a back arrow to the wordmark and a shortcut to the method on the right. With a step flagged, the shortcut resumes at that step. In the single-column layout, the ingredient and method headings also link to each other. The ingredient shortcut returns to the flag when set.
 
 ### Index Entry Row
 A ruled grid row: Lichen Grey tabular number, a 650-weight title with a two-line-clamped Field Grey description, total time on the right, and an optional rounded thumbnail. On hover the title gets a 2px chanterelle underline. The whole row is one link.
 
 ### Step Marker (signature)
-Each method step is a row with a 44px circular mark beside the step text. Steps have three distinct states:
+Each method step is a row with a 44px circular mark beside the step text. Step numbers remain visible in all three states.
 - **Upcoming:** an outlined circle with the step number in bold tabular figures, text in ink.
 - **Current:** tap a mark or the step text to plant the flag. The row gets the chanterelle wash with an 8px radius, and the mark becomes a solid chanterelle disc with a flag icon.
 - **Done:** every step before the current one shows a spruce check in a spruce-outlined circle, with text in Lichen Grey.
 
-Tapping the flagged step moves the flag to the next step. Inline durations in the step text ("20 minutter") are spruce timer links with a dotted underline and a clock icon. Tapping one starts a timer chip in the cook bar. The flag, ingredient checks and running timers persist per recipe across reloads.
+Tapping the flagged step advances the flag and brings the new step into view. Keyboard focus follows when advancing with the keyboard. Inline durations in the step text ("20 minutter") are spruce timer links with a dotted underline and a clock icon. Tapping one starts a timer chip in the cook bar. Running durations have a solid underline. Tapping the same duration again reveals the running timer. The flag, ingredient checks and running timers persist per recipe across reloads.
 
 ## Do's and Don'ts
 

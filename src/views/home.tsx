@@ -32,7 +32,12 @@ const Entry: FC<{ r: Recipe }> = ({ r }) => {
           <span class="entry-title">{r.title}</span>
           {r.description ? <span class="entry-desc">{r.description}</span> : null}
         </span>
-        <span class="entry-time">{min ? formatMinutes(min) : ""}</span>
+        {min ? (
+          <span class="entry-time">
+            <Icon name="clock" size={15} />
+            {formatMinutes(min)}
+          </span>
+        ) : null}
         {r.imageId ? (
           <img class="entry-thumb" src={`/img/${r.imageId}`} alt="" loading="lazy" width="64" height="64" />
         ) : (
@@ -72,9 +77,13 @@ export const Results: FC<{ results: Recipe[]; plan: Recipe[]; total: number; q: 
     if (results.length === 0) {
       return (
         <div class="empty">
-          <p class="empty-lead">Ingen oppskrifter passer {q ? `«${q}»` : `merket «${tag}»`}.</p>
+          <p class="empty-lead">
+            {q && tag
+              ? `Ingen treff på «${q}» blant oppskrifter merket «${tag}».`
+              : `Ingen oppskrifter passer ${q ? `«${q}»` : `merket «${tag}»`}.`}
+          </p>
           <p>
-            <a href="/">Vis alle oppskriftene</a>
+            {q && tag ? <a href={tagHref("", q)}>Søk i alle oppskrifter</a> : <a href="/">Vis alle oppskriftene</a>}
           </p>
         </div>
       );
@@ -134,6 +143,7 @@ export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, 
       <span class="masthead-note">{total === 1 ? "1 oppskrift" : `${total} oppskrifter`}</span>
     </Masthead>
     <main class="index">
+      <h1 class="visually-hidden">Oppskrifter</h1>
       <form class="finder" role="search" action="/" method="get" data-live-search>
         <label for="q" class="visually-hidden">
           Søk i oppskriftene
@@ -144,10 +154,13 @@ export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, 
           name="q"
           type="search"
           value={q}
-          placeholder="Søk etter rett eller ingrediens"
+          placeholder="Søk på rett eller råvare"
           autocomplete="off"
           enterkeyhint="search"
         />
+        <button class="clear-search" type="button" aria-label="Tøm søket" hidden>
+          <Icon name="x" />
+        </button>
         {tag ? <input type="hidden" name="tag" value={tag} /> : null}
       </form>
       {tags.length ? (
@@ -155,15 +168,24 @@ export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, 
           <a href={tagHref("", q)} aria-current={tag ? undefined : "page"}>
             Alle
           </a>
-          {tags.map(([t, n]) => (
-            <a href={tagHref(t === tag ? "" : t, q)} aria-current={t === tag ? "page" : undefined}>
-              {t}
-              <span class="tag-count">{n}</span>
-            </a>
+          {tags.map(([t, n], i) => (
+            <>
+              {i === 5 && tags.length > 7 ? (
+                <button type="button" class="more-tags" aria-expanded="false" hidden>
+                  Flere merker
+                  <Icon name="down" size={16} />
+                </button>
+              ) : null}
+              <a href={tagHref(t === tag ? "" : t, q)} aria-current={t === tag ? "page" : undefined}>
+                {t}
+                <span class="tag-count">{n}</span>
+              </a>
+            </>
           ))}
         </nav>
       ) : null}
-      <div id="results" aria-live="polite">
+      <p class="search-status" role="status"></p>
+      <div id="results">
         <Results results={results} plan={plan} total={total} q={q} tag={tag} />
       </div>
     </main>

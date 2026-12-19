@@ -40,20 +40,29 @@ const Ingredient: FC<{ line: string; decimal: string }> = ({ line, decimal }) =>
   );
 };
 
-const StepText: FC<{ text: string; label: string }> = ({ text, label }) => (
-  <p class="step-text">
-    {findTimers(text).map((seg) =>
-      "seconds" in seg ? (
-        <button type="button" class="timer-link" data-seconds={seg.seconds} data-label={label}>
-          <Icon name="clock" size={16} />
-          {seg.text}
-        </button>
-      ) : (
-        seg.text
-      ),
-    )}
-  </p>
-);
+const StepText: FC<{ text: string; label: string }> = ({ text, label }) => {
+  const segments = findTimers(text);
+  return (
+    <p class="step-text">
+      {segments.map((seg, i) => {
+        if (!("seconds" in seg)) return seg.text;
+        // Keep punctuation with the inline control when a line wraps.
+        const next = segments[i + 1];
+        const punctuation = next?.text.match(/^[.,;:!?…)]+/)?.[0] ?? "";
+        if (next) next.text = next.text.slice(punctuation.length);
+        return (
+          <span class="duration">
+            <button type="button" class="timer-link" data-seconds={seg.seconds} data-label={label}>
+              <Icon name="clock" size={16} />
+              {seg.text}
+            </button>
+            {punctuation}
+          </span>
+        );
+      })}
+    </p>
+  );
+};
 
 const Notes: FC<{ text: string }> = ({ text }) => (
   <>
@@ -89,8 +98,15 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
 
   return (
     <Layout title={`${r.title} · Mat`} description={r.description} assetVersion={assetVersion} bodyClass="page-recipe">
-      <Masthead back />
-      <main class="recipe" data-recipe-id={r.id} data-updated={r.updatedAt}>
+      <Masthead back>
+        {totalSteps ? (
+          <a class="method-jump" href="#method-heading">
+            <span>Til fremgangsmåten</span>
+            <Icon name="down" size={16} />
+          </a>
+        ) : null}
+      </Masthead>
+      <main class="recipe" data-recipe-id={r.id} data-updated={r.updatedAt} data-decimal={decimal}>
         <header class={r.imageId ? "recipe-head has-photo" : "recipe-head"}>
           <div class="recipe-title">
             <h1>{r.title}</h1>
@@ -109,7 +125,7 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
               {r.servings ? (
                 <div>
                   <dt>Gir</dt>
-                  <dd>
+                  <dd data-yield>
                     {r.servings} {r.servingsUnit ?? "porsjoner"}
                   </dd>
                 </div>
@@ -159,7 +175,15 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
 
         <div class="recipe-body">
           <section class="ingredients" aria-labelledby="ingredients-heading">
-            <h2 id="ingredients-heading">Ingredienser</h2>
+            <div class="section-head">
+              <h2 id="ingredients-heading">Ingredienser</h2>
+              {totalSteps ? (
+                <a class="method-jump" href="#method-heading">
+                  <span>Til stegene</span>
+                  <Icon name="down" size={16} />
+                </a>
+              ) : null}
+            </div>
             {r.ingredients.map((g) => (
               <div class="group">
                 {g.section ? <h3>{g.section}</h3> : null}
@@ -173,12 +197,14 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
           </section>
 
           <section class="method" aria-labelledby="method-heading">
-            <div class="method-head">
+            <div class="section-head">
               <h2 id="method-heading">Fremgangsmåte</h2>
-              <button type="button" class="quiet-button" data-reset hidden>
-                <Icon name="reset" size={16} />
-                Start på nytt
-              </button>
+              {r.ingredients.length ? (
+                <a class="method-jump to-ingredients" href="#ingredients-heading">
+                  <span>Ingredienser</span>
+                  <Icon name="down" size={16} />
+                </a>
+              ) : null}
             </div>
             {r.steps.map((g) => (
               <div class="group">
@@ -188,7 +214,7 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
                     stepNo += 1;
                     const n = stepNo;
                     return (
-                      <li class="step" data-step={n}>
+                      <li class="step" id={`steg-${n}`} data-step={n}>
                         <button
                           type="button"
                           class="step-mark"
@@ -206,6 +232,11 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
                 </ol>
               </div>
             ))}
+            <button type="button" class="quiet-button" data-reset hidden>
+              <Icon name="reset" size={16} />
+              <span>Nullstill fremdrift</span>
+            </button>
+            <span class="visually-hidden" data-progress-status role="status" />
           </section>
         </div>
 
@@ -231,7 +262,7 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
 
         <div class="cookbar" role="region" aria-label="Matlaging">
           <div class="cookbar-row">
-            <div class="stepper" data-stepper data-servings={r.servings ?? undefined}>
+            <div class="stepper" data-stepper data-servings={r.servings ?? undefined} data-unit={r.servingsUnit}>
               <button type="button" class="icon-button" data-step-servings="-1" aria-label="Færre porsjoner">
                 <Icon name="minus" />
               </button>
@@ -242,13 +273,21 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
                 <Icon name="plus" />
               </button>
             </div>
-            <div class="timers" data-timers aria-live="polite" hidden />
+            <div class="timers" data-timers hidden>
+              <button type="button" class="quiet-button" data-undo-timer hidden>
+                <Icon name="reset" size={16} />
+                Angre stopp
+              </button>
+            </div>
+            <span class="visually-hidden" role="status" data-timer-status />
             <button type="button" class="wake-toggle" data-wake aria-pressed="false" hidden>
               <span class="switch" aria-hidden="true" />
               <span class="wake-long">Hold skjermen på</span>
               <span class="wake-short">Skjerm på</span>
             </button>
+            <p role="status" class="wake-status"></p>
           </div>
+          <p class="timer-note">Hold oppskriften åpen for å få varsel.</p>
         </div>
       </main>
     </Layout>

@@ -39,31 +39,72 @@ function liveSearch() {
   if (!form || !results) return;
   const input = $<HTMLInputElement>("input[name=q]", form);
   if (!input) return;
+  const more = $<HTMLButtonElement>(".more-tags");
+  if (more) {
+    more.hidden = false;
+    more.addEventListener("click", () => {
+      const expanded = more.getAttribute("aria-expanded") === "true";
+      more.setAttribute("aria-expanded", String(!expanded));
+      more.firstChild!.textContent = expanded ? "Flere merker" : "Færre merker";
+    });
+  }
+
+  const clear = $<HTMLButtonElement>(".clear-search", form);
+  if (clear) {
+    clear.hidden = !input.value;
+    clear.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      input.dispatchEvent(new Event("input"));
+    });
+  }
+
+  const status = $<HTMLElement>(".search-status")!;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
   input.addEventListener("input", () => {
     clearTimeout(timer);
+    controller?.abort();
+    if (clear) clear.hidden = !input.value;
+    const params = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+    const q = input.value.trim();
+    if (q) params.set("q", q);
+    else params.delete("q");
+    for (const a of $$<HTMLAnchorElement>(".tags a")) {
+      const u = new URL(a.href);
+      if (q) u.searchParams.set("q", q);
+      else u.searchParams.delete("q");
+      a.href = u.pathname + u.search;
+    }
+
     timer = setTimeout(async () => {
-      const params = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-      if (!params.get("q")) params.delete("q");
       const qs = params.toString();
       history.replaceState(null, "", qs ? `/?${qs}` : "/");
-      // Tag links carry the query along.
-      for (const a of $$<HTMLAnchorElement>(".tags a")) {
-        const u = new URL(a.href);
-        const q = params.get("q");
-        if (q) u.searchParams.set("q", q);
-        else u.searchParams.delete("q");
-        a.href = u.pathname + u.search;
-      }
-      controller?.abort();
       controller = new AbortController();
+      const { signal } = controller;
       params.set("partial", "1");
+      results.setAttribute("aria-busy", "true");
+      const pending = setTimeout(() => {
+        status.classList.remove("visually-hidden");
+        status.textContent = "Søker …";
+      }, 350);
       try {
-        const res = await fetch(`/?${params}`, { signal: controller.signal });
-        if (res.ok) results.innerHTML = await res.text();
+        const res = await fetch(`/?${params}`, { signal });
+        if (!res.ok) throw new Error();
+        const html = await res.text();
+        if (signal.aborted) return;
+        results.innerHTML = html;
+        results.hidden = false;
+        status.classList.add("visually-hidden");
+        status.textContent = $(".hits, .empty-lead", results)?.textContent ?? "Alle oppskrifter";
       } catch {
-        // Aborted by a newer keystroke.
+        if (signal.aborted) return;
+        results.hidden = true;
+        status.classList.remove("visually-hidden");
+        status.textContent = "Kunne ikke hente oppskriftene. Trykk på søk eller Enter for å prøve igjen.";
+      } finally {
+        clearTimeout(pending);
+        results.removeAttribute("aria-busy");
       }
     }, 140);
   });
@@ -84,7 +125,18 @@ const STATE_TTL = 12 * 3600 * 1000;
 function recipePage() {
   const main = $<HTMLElement>("main.recipe");
   if (!main) return;
+  const back = $<HTMLAnchorElement>(".wordmark");
+  const from = document.referrer && new URL(document.referrer);
+  if (back && from && from.origin === location.origin && from.pathname === "/") {
+    back.href = "/" + from.search;
+  }
   const id = main.dataset.recipeId;
+  const bar = $<HTMLElement>(".cookbar");
+  if (bar && "ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      document.documentElement.style.scrollPaddingBottom = `${bar.offsetHeight + 8}px`;
+    }).observe(bar);
+  }
   const store = storage<CookState | null>(`mat:recipe:${id}`, null);
   const saved = store.get();
   const fresh: CookState = { checked: [], current: null, servings: null, timers: [], savedAt: Date.now() };
@@ -95,11 +147,15 @@ function recipePage() {
     updateReset();
   };
 
+  const progress = $<HTMLElement>("[data-progress-status]")!;
+  let previous: Pick<CookState, "current" | "checked"> | null = null;
+
   // Ingredients check-off
   const checks = $$<HTMLInputElement>(".ingredient-check");
   checks.forEach((box, i) => {
     box.checked = state.checked.includes(i);
     box.addEventListener("change", () => {
+      previous = null;
       state.checked = checks.flatMap((b, j) => (b.checked ? [j] : []));
       save();
     });
@@ -107,7 +163,18 @@ function recipePage() {
 
   // Steps: tap to plant the flag; tap the flagged step to finish it.
   const steps = $$<HTMLLIElement>(".step");
+  const jump = $<HTMLAnchorElement>(".masthead .method-jump");
+  const resume = $<HTMLAnchorElement>(".ingredients .method-jump");
   const renderSteps = () => {
+    const current = state.current && steps[state.current - 1];
+    if (jump) {
+      jump.href = current ? `#${current.id}` : "#method-heading";
+      $("span", jump)!.textContent = current ? `Fortsett på steg ${state.current}` : "Til fremgangsmåten";
+    }
+    if (resume) {
+      resume.href = current ? `#${current.id}` : "#method-heading";
+      $("span", resume)!.textContent = current ? `Til steg ${state.current}` : "Til stegene";
+    }
     for (const li of steps) {
       const n = Number(li.dataset.step);
       const done = state.current !== null && n < state.current;
@@ -125,15 +192,28 @@ function recipePage() {
       }
     }
   };
-  const selectStep = (n: number) => {
-    if (state.current === n) state.current = n < steps.length ? n + 1 : steps.length + 1;
-    else state.current = n;
+  const selectStep = (n: number, keyboard = false) => {
+    previous = null;
+    const advancing = state.current === n;
+    state.current = advancing ? n + 1 : n;
     renderSteps();
     save();
+    const step = steps[state.current - 1];
+    if (!step) {
+      progress.textContent = "Alle steg er ferdige.";
+      return;
+    }
+    progress.textContent = "";
+    if (!advancing) return;
+    if (keyboard) $<HTMLButtonElement>(".step-mark", step)?.focus({ preventScroll: true });
+    const rect = step.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > (bar?.getBoundingClientRect().top ?? innerHeight)) {
+      step.scrollIntoView({ block: "start" });
+    }
   };
   for (const li of steps) {
     const n = Number(li.dataset.step);
-    $(".step-mark", li)?.addEventListener("click", () => selectStep(n));
+    $<HTMLButtonElement>(".step-mark", li)?.addEventListener("click", (e) => selectStep(n, e.detail === 0));
     $(".step-text", li)?.addEventListener("click", (e) => {
       if ((e.target as Element).closest("button, a")) return;
       if (window.getSelection()?.toString()) return;
@@ -146,8 +226,9 @@ function recipePage() {
   const stepper = $<HTMLElement>("[data-stepper]");
   const output = $<HTMLOutputElement>(".stepper-value");
   const base = Number(stepper?.dataset.servings) || null;
-  const unitWord = output?.textContent?.replace(/^[\d.,\s]+/, "") ?? "porsjoner";
-  const decimal = $<HTMLElement>(".qty")?.textContent?.includes(".") ? "." : ",";
+  const yieldFact = $<HTMLElement>("[data-yield]");
+  const controls = $$<HTMLButtonElement>("[data-step-servings]");
+  const decimal = main.dataset.decimal ?? ",";
   const MULTIPLIERS = [0.5, 1, 1.5, 2, 3, 4];
   const qtys = $$<HTMLElement>(".qty[data-qty]").map((el) => ({
     el,
@@ -163,15 +244,24 @@ function recipePage() {
     if (base) {
       const s = state.servings ?? base;
       factor = s / base;
-      if (output) output.textContent = `${s} ${unitWord}`;
+      const unit = stepper?.dataset.unit || (s === 1 ? "porsjon" : "porsjoner");
+      const value = `${String(s).replace(".", ",")} ${unit}`;
+      if (output) output.textContent = value;
+      if (yieldFact) yieldFact.textContent = value;
     } else {
       factor = state.servings ?? 1;
       if (output) output.textContent = `Mengde ×${String(factor).replace(".", ",")}`;
     }
     for (const { el, p } of qtys) el.textContent = scaleIngredient(p, factor, decimal);
     main.classList.toggle("is-scaled", factor !== 1);
+    for (const btn of controls) {
+      const less = btn.dataset.stepServings === "-1";
+      btn.disabled = base
+        ? less && (state.servings ?? base) <= 1
+        : factor === (less ? MULTIPLIERS[0] : MULTIPLIERS.at(-1));
+    }
   };
-  for (const btn of $$<HTMLButtonElement>("[data-step-servings]")) {
+  for (const btn of controls) {
     btn.addEventListener("click", () => {
       const dir = Number(btn.dataset.stepServings);
       if (base) {
@@ -189,12 +279,24 @@ function recipePage() {
   // Reset
   const reset = $<HTMLButtonElement>("[data-reset]");
   function updateReset() {
-    if (reset) reset.hidden = !(state.checked.length || state.current !== null);
+    if (!reset) return;
+    reset.hidden = !(previous || state.checked.length || state.current !== null);
+    $("span", reset)!.textContent = previous ? "Angre nullstilling" : "Nullstill fremdrift";
   }
   reset?.addEventListener("click", () => {
-    state.checked = [];
-    state.current = null;
-    for (const b of checks) b.checked = false;
+    if (previous) {
+      Object.assign(state, previous);
+      previous = null;
+      progress.textContent = "Fremdriften er gjenopprettet.";
+    } else {
+      previous = { checked: state.checked, current: state.current };
+      state.checked = [];
+      state.current = null;
+      progress.textContent = "Avkryssinger og flagg er fjernet.";
+    }
+    checks.forEach((box, i) => {
+      box.checked = state.checked.includes(i);
+    });
     renderSteps();
     save();
   });
@@ -242,44 +344,106 @@ function formatClock(ms: number): string {
 function timers(state: CookState, save: () => void) {
   const box = $<HTMLElement>("[data-timers]");
   if (!box) return;
-  const rung = new Set<number>();
+  const links = $$<HTMLButtonElement>(".timer-link");
+  const undo = $<HTMLButtonElement>("[data-undo-timer]", box)!;
+  let stopped: CookState["timers"][number] | undefined;
+  let undoTimeout: ReturnType<typeof setTimeout>;
+  const runningFor = (link: HTMLButtonElement, now: number) =>
+    state.timers.find((t) => t.end > now && t.label === link.dataset.label && t.seconds === Number(link.dataset.seconds));
+  const status = $<HTMLElement>("[data-timer-status]")!;
   const originalTitle = document.title;
 
+  // Keep each button mounted while the clock changes, including while focused.
   const render = () => {
     const now = Date.now();
-    box.hidden = state.timers.length === 0;
-    box.innerHTML = state.timers
-      .map((t) => {
-        const left = t.end - now;
-        const done = left <= 0;
-        return `<button type="button" class="timer${done ? " is-done" : ""}" data-timer="${t.id}" aria-label="${t.label}, ${t.text}: ${done ? "ferdig, trykk for å fjerne" : `${formatClock(left)} igjen, trykk for å stoppe`}">
-          <span class="timer-label">${t.label}</span>
-          <span class="timer-clock">${done ? "Ferdig" : formatClock(left).replace(/:/g, '<span class="sep">:</span>')}</span>
-          ${icon("x", 16)}
-        </button>`;
-      })
-      .join("");
-    const ringing = state.timers.filter((t) => t.end <= now);
-    for (const t of ringing) {
-      if (!rung.has(t.id)) {
-        rung.add(t.id);
-        // Timers that ran out while the page was closed don't ring on reload.
-        if (now - t.end < 5000) chime();
+    undo.hidden = !stopped;
+    box.hidden = state.timers.length === 0 && !stopped;
+    for (const link of links) {
+      link.classList.toggle("is-running", !!runningFor(link, now));
+    }
+    const ringing: string[] = [];
+    for (const t of state.timers) {
+      let btn = $<HTMLButtonElement>(`[data-timer="${t.id}"]`, box);
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "timer";
+        btn.dataset.timer = String(t.id);
+        btn.innerHTML = `<span class="timer-label"></span><span class="timer-clock"></span>${icon("x")}`;
+        $(".timer-label", btn)!.textContent = t.label;
+        box.insertBefore(btn, undo);
+      }
+      const left = t.end - now;
+      const done = left <= 0;
+      if (done) ringing.push(t.label);
+      if (btn.classList.contains("is-done")) continue;
+      const clock = done ? "Ferdig" : formatClock(left);
+      $(".timer-clock", btn)!.textContent = clock;
+      const action = done ? "ferdig, trykk for å fjerne" : `${clock} igjen, trykk for å stoppe`;
+      btn.setAttribute("aria-label", `${t.label}, ${t.text}: ${action}`);
+      if (done) {
+        btn.classList.add("is-done");
+        status.textContent = `${t.label}: Tiden er ute.`;
+        if (-left < 5000) chime();
+        box.scrollLeft = btn.offsetLeft - box.offsetLeft;
       }
     }
-    document.title = ringing.length ? `Ferdig: ${ringing.map((t) => t.label).join(", ")}` : originalTitle;
+    document.title = ringing.length ? `Ferdig: ${ringing.join(", ")}` : originalTitle;
   };
+
+  undo.addEventListener("click", () => {
+    if (!stopped) return;
+    clearTimeout(undoTimeout);
+    const timer = stopped;
+    stopped = undefined;
+    state.timers.push(timer);
+    status.textContent = `${timer.label}: Tidtaker gjenopprettet.`;
+    save();
+    render();
+    $<HTMLButtonElement>(`[data-timer="${timer.id}"]`, box)?.focus({ preventScroll: true });
+    box.scrollLeft = box.scrollWidth;
+  });
 
   box.addEventListener("click", (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>("[data-timer]");
     if (!btn) return;
-    state.timers = state.timers.filter((t) => String(t.id) !== btn.dataset.timer);
+    const timer = state.timers.find((t) => t.id === Number(btn.dataset.timer));
+    if (!timer) return;
+    const focused = btn === document.activeElement;
+    const next = btn.nextElementSibling === undo ? btn.previousElementSibling : btn.nextElementSibling;
+    if (timer.end > Date.now()) {
+      stopped = timer;
+      status.textContent = `${timer.label}: Tidtaker stoppet. Du kan angre.`;
+      clearTimeout(undoTimeout);
+      undoTimeout = setTimeout(() => {
+        stopped = undefined;
+        render();
+      }, 10000);
+    }
+    btn.remove();
+    state.timers = state.timers.filter((t) => t !== timer);
     save();
     render();
+    if (stopped) box.scrollLeft = box.scrollWidth;
+    if (focused) {
+      if (stopped) undo.focus({ preventScroll: true });
+      else if (next instanceof HTMLElement) next.focus();
+    }
   });
 
-  for (const link of $$<HTMLButtonElement>(".timer-link")) {
+  for (const link of links) {
     link.addEventListener("click", () => {
+      const existing = runningFor(link, Date.now());
+      if (existing) {
+        const btn = $<HTMLButtonElement>(`[data-timer="${existing.id}"]`, box)!;
+        box.scrollLeft = btn.offsetLeft - box.offsetLeft;
+        status.textContent = `${existing.label}: Tidtaker går allerede. ${formatClock(existing.end - Date.now())} igjen.`;
+        return;
+      }
+      if (stopped && stopped.label === link.dataset.label && stopped.seconds === Number(link.dataset.seconds)) {
+        clearTimeout(undoTimeout);
+        stopped = undefined;
+      }
       const seconds = Number(link.dataset.seconds);
       state.timers.push({
         id: Date.now(),
@@ -289,10 +453,16 @@ function timers(state: CookState, save: () => void) {
         end: Date.now() + seconds * 1000,
       });
       // Unlock audio on this tap, so the chime can play later.
-      audio ??= new AudioContext();
-      void audio.resume();
+      try {
+        audio ??= new AudioContext();
+        void audio.resume().catch(() => {});
+      } catch {
+        // The visible countdown also works without audio support.
+      }
       save();
       render();
+      box.scrollLeft = box.scrollWidth;
+      status.textContent = `${link.dataset.label}: Tidtaker startet for ${link.textContent?.trim()}.`;
     });
   }
 
@@ -317,11 +487,14 @@ function wakeLock() {
     btn.setAttribute("aria-pressed", String(on));
     btn.classList.toggle("is-on", on);
   };
-  const acquire = async () => {
+  const status = $<HTMLElement>(".wake-status")!;
+  const acquire = async (manual = false) => {
+    status.textContent = "";
     try {
       sentinel = await navigator.wakeLock.request("screen");
       sentinel.addEventListener("release", render);
     } catch {
+      if (manual) status.textContent = "Nettleseren tillot ikke å holde skjermen på.";
       sentinel = null;
     }
     render();
@@ -334,7 +507,7 @@ function wakeLock() {
       sentinel = null;
     } else {
       wanted = true;
-      await acquire();
+      await acquire(true);
     }
     pref.set(wanted);
     render();

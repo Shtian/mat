@@ -81,6 +81,35 @@ for (const [name, url] of targets) {
       expect(await (await app.request("/?q=linser")).text()).toContain("1 treff");
     });
 
+    test("empty filtered results offer to keep the search without its tag", async () => {
+      await call("POST", "/api/recipes", soup);
+      const home = await (await app.request("/?tag=fisk&q=r%C3%B8de+linser&partial=1")).text();
+      expect(home).toContain("Ingen treff på «røde linser» blant oppskrifter merket «fisk».");
+      expect(home).toContain('href="/?q=r%C3%B8de+linser">Søk i alle oppskrifter');
+    });
+
+    test("the active tag can be removed even outside the 24 most common tags", async () => {
+      for (const prefix of ["a", "b"]) {
+        const tags = Array.from({ length: 12 }, (_, i) => prefix + i);
+        await call("POST", "/api/recipes", { ...soup, tags });
+      }
+      await call("POST", "/api/recipes", { ...soup, tags: ["vegetar"] });
+      const home = await (await app.request("/?tag=vegetar&q=linser")).text();
+      expect(home).toContain('href="/?q=linser" aria-current="page">vegetar');
+      expect(home).toContain("1 treff");
+    });
+
+    test("the method shortcut and inline timers preserve reading order without scripts", async () => {
+      const step = "Kok i 20 minutter, la hvile i 1 time.";
+      await call("POST", "/api/recipes", { ...soup, steps: [step] });
+      const page = await (await app.request("/oppskrift/linsesuppe-med-sitron")).text();
+      expect(page).toContain('href="#method-heading"');
+      expect(page).toContain('id="method-heading"');
+      expect(page).toContain('id="steg-1"');
+      const text = page.match(/<p class="step-text">(.*?)<\/p>/)?.[1];
+      expect(text?.replace(/<[^>]+>/g, "")).toBe(step);
+    });
+
     test("writes need the token", async () => {
       expect((await call("POST", "/api/recipes", soup, "wrong")).status).toBe(401);
       expect((await call("GET", "/api/recipes", undefined, "wrong")).status).toBe(200);

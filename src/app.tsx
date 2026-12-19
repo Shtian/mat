@@ -108,7 +108,7 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
         results={results}
         plan={plan}
         total={all.length}
-        tags={tagCounts(all).slice(0, 24)}
+        tags={tagCounts(all).filter(([name], index) => index < 24 || name === tag)}
         q={q}
         tag={tag}
       />,
