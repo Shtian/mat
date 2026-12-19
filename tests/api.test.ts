@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createApp } from "../src/app";
 import { openStore, type Store } from "../src/db";
 
@@ -21,11 +21,9 @@ for (const [name, url] of targets) {
   describe(`API on ${name}`, () => {
     let store: Store;
     let app: ReturnType<typeof createApp>;
-    const stores: Store[] = [];
 
     beforeEach(async () => {
       store = await openStore(url);
-      stores.push(store);
       if (name === "postgres") {
         // Bun.SQL tagged templates; reset between tests.
         const { SQL } = await import("bun");
@@ -40,8 +38,9 @@ for (const [name, url] of targets) {
         publicUrl: "https://mat.test",
       });
     });
-    afterAll(async () => {
-      for (const s of stores) await s.close();
+    // Close each test's store, so Postgres connections don't pile up past max_connections.
+    afterEach(async () => {
+      await store.close();
     });
 
     const call = (method: string, path: string, body?: unknown, token = "secret") =>
