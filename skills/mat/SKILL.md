@@ -1,6 +1,6 @@
 ---
 name: mat
-description: Save, edit and find recipes in the owner's recipe collection "Mat" (mat.shtian.info). Use when the owner asks to save a recipe from a URL, photo or pasted text, change an existing recipe, or find one they have saved ("lagre oppskrift", "legg til i Mat", "finn oppskriften på ...").
+description: Save, edit, find and plan recipes in the owner's recipe collection "Mat" (mat.shtian.info). Use when the owner asks to save a recipe from a URL, photo or pasted text, change an existing recipe, find one they have saved, or plan what to cook this week ("lagre oppskrift", "legg til i Mat", "finn oppskriften på ...", "jeg skal lage ... denne uka", "hva skal vi ha til middag denne uka").
 ---
 
 # Mat
@@ -27,6 +27,9 @@ Transcribe it faithfully into the documented format and `POST /api/recipes`. Don
 
 **Find**
 `GET /api/recipes?q=...` (words are AND-ed, Norwegian letters are folded, so `rodbet` finds `rødbet`). Answer with the title and `url` of the best match; mention close alternatives.
+
+**Plan the week**
+When the owner says they will cook something this week, find it and `PUT /api/plan/{id}` (no body). It shows under «Denne uka» on the front page for 7 days. If they ask you to suggest dinners, search the collection, propose a few, and plan the ones they accept. `GET /api/plan` lists what is planned; `DELETE /api/plan/{id}` takes one off. Planning never changes the recipe.
 
 Always end by giving the owner the recipe's `url`. Delete only when asked explicitly.
 

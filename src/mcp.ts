@@ -24,6 +24,7 @@ Workflows:
 - Save from a photo or pasted text: transcribe faithfully into the recipe format and create_recipe. Do not invent amounts, times or steps; put uncertainties in notes.
 - Edit: get_recipe, change only what was asked, then update_recipe with the whole recipe, or patch_recipe for a few top-level fields. Arrays are replaced, never merged.
 - Find: search_recipes (all words must match; Norwegian letters are folded, so "rodbet" finds "rødbet").
+- Week plan: when the owner says they will cook something this week (or asks you to pick dinners), find the recipes and add_to_plan each one. They show under "Denne uka" on the front page for 7 days. get_plan lists them; remove_from_plan takes one off. Planning does not change the recipe.
 Always give the owner the recipe's url when you are done. Check list_tags and reuse existing tags.
 
 Recipe format rules:
@@ -111,6 +112,29 @@ export const tools: Tool[] = [
     ),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     run: (a, api) => api("PATCH", `/api/recipes/${enc(str(a.ref))}`, a.fields),
+  },
+  {
+    name: "get_plan",
+    description:
+      "List the recipes on the week plan (\"Denne uka\" on the front page), oldest first, with addedAt and until (7 days after adding).",
+    inputSchema: obj({}),
+    annotations: readOnly,
+    run: (_a, api) => api("GET", "/api/plan"),
+  },
+  {
+    name: "add_to_plan",
+    description:
+      "Put a recipe on the week plan, so it shows under \"Denne uka\" for the next 7 days. Adding it again restarts the 7 days.",
+    inputSchema: obj({ ref }, ["ref"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (a, api) => api("PUT", `/api/plan/${enc(str(a.ref))}`),
+  },
+  {
+    name: "remove_from_plan",
+    description: "Take a recipe off the week plan. The recipe itself is kept.",
+    inputSchema: obj({ ref }, ["ref"]),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (a, api) => api("DELETE", `/api/plan/${enc(str(a.ref))}`),
   },
   {
     name: "set_recipe_image",

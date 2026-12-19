@@ -3,6 +3,7 @@
 A personal recipe collection at https://mat.shtian.info, reachable only over Tailscale. The site is for reading and cooking; agents add, edit and search recipes through a JSON API.
 
 - Search across titles, ingredients, tags and steps (Norwegian letters are folded, so `rodbet` finds `rødbet`).
+- Week plan: mark a recipe "Skal lages denne uka" on its page, or ask an agent to, and it shows under «Denne uka» at the top of the front page for 7 days.
 - Recipe page: keep the screen on (Screen Wake Lock), scale servings, check off ingredients, flag the step you're on (remembered for 12 hours), tap durations in steps to start timers, print.
 - Agent API at `/api` (also `/llms.txt`), an MCP server at `/mcp`, and an installable agent skill in [`skills/mat`](skills/mat/SKILL.md).
 
@@ -46,7 +47,7 @@ If you set `MAT_API_TOKEN` on the server, export the same value as `MAT_API_TOKE
 
 ## MCP server
 
-`POST /mcp` speaks MCP over Streamable HTTP (stateless, JSON responses). Tools: `search_recipes`, `get_recipe`, `list_tags`, `import_recipe`, `create_recipe`, `update_recipe`, `patch_recipe`, `set_recipe_image`. Each one calls the HTTP API, so validation and image handling are the same. The server's `instructions` carry the workflows and format rules.
+`POST /mcp` speaks MCP over Streamable HTTP (stateless, JSON responses). Tools: `search_recipes`, `get_recipe`, `list_tags`, `import_recipe`, `create_recipe`, `update_recipe`, `patch_recipe`, `set_recipe_image`, `get_plan`, `add_to_plan`, `remove_from_plan`. Each one calls the HTTP API, so validation and image handling are the same. The server's `instructions` carry the workflows and format rules.
 
 When `MAT_API_TOKEN` is set, every MCP request needs it: as `Authorization: Bearer <token>`, or in the URL as `/mcp/<token>` for clients that only take a URL.
 

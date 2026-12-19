@@ -7,6 +7,7 @@ import { Layout, Masthead } from "./layout";
 type HomeProps = {
   assetVersion: string;
   results: Recipe[];
+  plan: Recipe[];
   total: number;
   tags: Array<[string, number]>;
   q: string;
@@ -49,8 +50,9 @@ function firstLetter(title: string): string {
   return /[A-Z]/.test(folded) ? folded : "#";
 }
 
-export const Results: FC<{ results: Recipe[]; total: number; q: string; tag: string }> = ({
+export const Results: FC<{ results: Recipe[]; plan: Recipe[]; total: number; q: string; tag: string }> = ({
   results,
+  plan,
   total,
   q,
   tag,
@@ -98,6 +100,18 @@ export const Results: FC<{ results: Recipe[]; total: number; q: string; tag: str
   }
   return (
     <>
+      {plan.length ? (
+        <section class="week" aria-labelledby="week-heading">
+          <h2 id="week-heading" class="week-heading">
+            Denne uka
+          </h2>
+          <ol class="entries">
+            {plan.map((r) => (
+              <Entry r={r} />
+            ))}
+          </ol>
+        </section>
+      ) : null}
       {[...groups].map(([letter, rs]) => (
         <section class="letter-group" aria-label={letter}>
           <h2 class="letter" aria-hidden="true">
@@ -114,7 +128,7 @@ export const Results: FC<{ results: Recipe[]; total: number; q: string; tag: str
   );
 };
 
-export const Home: FC<HomeProps> = ({ assetVersion, results, total, tags, q, tag }) => (
+export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, q, tag }) => (
   <Layout title="Mat" description="Oppskriftene våre" assetVersion={assetVersion} bodyClass="page-index">
     <Masthead>
       <span class="masthead-note">{total === 1 ? "1 oppskrift" : `${total} oppskrifter`}</span>
@@ -150,7 +164,7 @@ export const Home: FC<HomeProps> = ({ assetVersion, results, total, tags, q, tag
         </nav>
       ) : null}
       <div id="results" aria-live="polite">
-        <Results results={results} total={total} q={q} tag={tag} />
+        <Results results={results} plan={plan} total={total} q={q} tag={tag} />
       </div>
     </main>
   </Layout>

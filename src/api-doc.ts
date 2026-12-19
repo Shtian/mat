@@ -57,6 +57,9 @@ ${formatRules}
 - \`DELETE /api/recipes/{id or slug}\` — delete. Only when the owner asks.
 - \`PUT /api/recipes/{id or slug}/image\` — upload a photo as the raw request body with an \`image/*\` content type, or JSON \`{"url": "..."}\`.
 - \`POST /api/import\` with \`{"url": "https://...", "save": false}\` — reads the schema.org Recipe that most recipe sites embed and returns a draft in the format above. With \`"save": true\` it is stored right away. Returns 422 when the page has none: then read the page yourself and POST the recipe.
+- \`GET /api/plan\` — the week plan: recipes the owner means to cook soon, shown under «Denne uka» on the front page. Returns \`{"days": 7, "plan": [...]}\`, each a summary plus \`addedAt\` and \`until\`. Entries drop off 7 days after they were added.
+- \`PUT /api/plan/{id or slug}\` — put a recipe on the plan (no body). Adding it again restarts the 7 days.
+- \`DELETE /api/plan/{id or slug}\` — take a recipe off the plan. The recipe is kept.
 - \`GET /api/tags\` — tags in use, with counts.
 - \`GET /api/export\` — every recipe as JSON, for backups.
 
@@ -66,5 +69,6 @@ ${formatRules}
 - **Save from a photo or pasted text:** transcribe it into the format above and POST /api/recipes. A photo of the finished dish can be uploaded with PUT .../image.
 - **Edit:** GET the recipe, change what was asked, PUT it back. For small changes PATCH is fine.
 - **Find:** GET /api/recipes?q=... and give the owner the \`url\` of the best match.
+- **Plan the week:** when the owner says they will cook something this week, or asks you to suggest dinners, find the recipes and PUT /api/plan/{id} for each. GET /api/plan shows what is already planned. Planning never changes the recipe itself.
 `;
 }

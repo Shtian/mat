@@ -30,7 +30,7 @@ for (const [name, url] of targets) {
         // Bun.SQL tagged templates; reset between tests.
         const { SQL } = await import("bun");
         const db = new SQL(url);
-        await db`TRUNCATE recipes, images RESTART IDENTITY`;
+        await db`TRUNCATE recipes, images, plan RESTART IDENTITY`;
         await db.close();
       }
       app = createApp({
@@ -119,6 +119,62 @@ for (const [name, url] of targets) {
       await call("POST", "/api/recipes", soup);
       const second = await (await call("POST", "/api/recipes", soup)).json();
       expect(second.slug).toBe("linsesuppe-med-sitron-2");
+    });
+
+    test("week plan via API and the recipe page", async () => {
+      await call("POST", "/api/recipes", soup);
+      await call("POST", "/api/recipes", { ...soup, title: "Fiskegrateng" });
+      expect((await call("PUT", "/api/plan/1", undefined, "wrong")).status).toBe(401);
+      expect((await call("PUT", "/api/plan/finnes-ikke")).status).toBe(404);
+
+      const added = await (await call("PUT", "/api/plan/linsesuppe-med-sitron")).json();
+      expect(added).toMatchObject({ id: 1, url: "https://mat.test/oppskrift/linsesuppe-med-sitron" });
+      expect(Date.parse(added.until) - Date.parse(added.addedAt)).toBe(7 * 24 * 3600 * 1000);
+
+      const plan = await (await app.request("/api/plan")).json();
+      expect(plan.days).toBe(7);
+      expect(plan.plan.map((p: { id: number }) => p.id)).toEqual([1]);
+
+      const home = await (await app.request("/")).text();
+      expect(home).toContain("Denne uka");
+      const search = await (await app.request("/?q=fisk")).text();
+      expect(search).not.toContain("Denne uka");
+
+      const page = await (await app.request("/oppskrift/linsesuppe-med-sitron")).text();
+      expect(page).toContain('aria-pressed="true"');
+      const other = await (await app.request("/oppskrift/fiskegrateng")).text();
+      expect(other).toContain('aria-pressed="false"');
+
+      // The page's button: a same-origin form post that redirects back.
+      const form = (planned: string, site = "same-origin") =>
+        app.request("/oppskrift/fiskegrateng/plan", {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded", "sec-fetch-site": site },
+          body: `planned=${planned}`,
+        });
+      expect((await form("1", "cross-site")).status).toBe(403);
+      const posted = await form("1");
+      expect(posted.status).toBe(303);
+      expect(posted.headers.get("location")).toBe("/oppskrift/fiskegrateng");
+      expect((await (await app.request("/api/plan")).json()).plan).toHaveLength(2);
+      await form("0");
+
+      expect(await (await call("DELETE", "/api/plan/1")).json()).toEqual({ id: 1, removed: true });
+      expect((await (await app.request("/api/plan")).json()).plan).toEqual([]);
+      expect(await (await app.request("/")).text()).not.toContain("Denne uka");
+
+      // Deleting a recipe takes it off the plan.
+      await call("PUT", "/api/plan/2");
+      await call("DELETE", "/api/recipes/2");
+      expect((await (await app.request("/api/plan")).json()).plan).toEqual([]);
+    });
+
+    test("week plan entries expire", async () => {
+      await call("POST", "/api/recipes", soup);
+      await store.addToPlan(1);
+      expect(await store.listPlan(new Date(Date.now() - 1000).toISOString())).toHaveLength(1);
+      expect(await store.listPlan(new Date(Date.now() + 1000).toISOString())).toEqual([]);
+      expect((await (await app.request("/api/plan")).json()).plan).toEqual([]);
     });
 
     test("raw image upload", async () => {

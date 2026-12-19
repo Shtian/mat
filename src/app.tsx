@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import { apiDoc } from "./api-doc";
 import { type ApiCall, handleMcp } from "./mcp";
-import type { Store } from "./db";
+import type { PlanEntry, Store } from "./db";
 import { fetchImage, fetchRecipe, ImportError } from "./import";
 import { type Recipe, type RecipeData, type RecipeInput, recipeInput, totalMinutes } from "./recipe";
 import { search } from "./search";
@@ -19,6 +19,12 @@ export type AppOptions = {
 };
 
 type ImageFetcher = typeof fetchImage;
+
+/** A recipe stays on the week plan this long after it was added. */
+export const PLAN_DAYS = 7;
+const DAY = 24 * 3600 * 1000;
+
+export type Planned = { recipe: Recipe; addedAt: string; until: string };
 
 export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchRecipe?: typeof fetchRecipe }) {
   const { store } = opts;
@@ -42,6 +48,18 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     totalMinutes: totalMinutes(r),
     url: `${base(c)}/oppskrift/${r.slug}`,
   });
+
+  // The week plan, joined with its recipes. Entries older than PLAN_DAYS drop off.
+  async function weekPlan(all?: Recipe[]): Promise<Planned[]> {
+    const entries = await store.listPlan(new Date(Date.now() - PLAN_DAYS * DAY).toISOString());
+    const byId = new Map((all ?? (await store.list())).map((r) => [r.id, r]));
+    return entries.flatMap((e: PlanEntry) => {
+      const recipe = byId.get(e.recipeId);
+      if (!recipe) return [];
+      return [{ recipe, addedAt: e.addedAt, until: new Date(Date.parse(e.addedAt) + PLAN_DAYS * DAY).toISOString() }];
+    });
+  }
+  const planJson = (c: Context, p: Planned) => ({ ...summary(c, p.recipe), addedAt: p.addedAt, until: p.until });
 
   function tagCounts(recipes: Recipe[]): Array<[string, number]> {
     const counts = new Map<string, number>();
@@ -80,13 +98,15 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     const tag = c.req.query("tag")?.trim() ?? "";
     const all = await store.list();
     const results = filter(all, q, tag);
+    const plan = (await weekPlan(all)).map((p) => p.recipe);
     if (c.req.query("partial")) {
-      return c.html(<Results results={results} total={all.length} q={q} tag={tag} />);
+      return c.html(<Results results={results} plan={plan} total={all.length} q={q} tag={tag} />);
     }
     return c.html(
       <Home
         assetVersion={assetVersion}
         results={results}
+        plan={plan}
         total={all.length}
         tags={tagCounts(all).slice(0, 24)}
         q={q}
@@ -100,7 +120,22 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     const r = await store.get(ref);
     if (!r) return c.notFound();
     if (r.slug !== ref) return c.redirect(`/oppskrift/${r.slug}`, 301);
-    return c.html(<RecipePage assetVersion={assetVersion} recipe={r} />);
+    const planned = (await weekPlan([r])).some((p) => p.recipe.id === r.id);
+    return c.html(<RecipePage assetVersion={assetVersion} recipe={r} planned={planned} />);
+  });
+
+  // The one write the website makes: the "Denne uka" button on a recipe page.
+  // A plain form post, so it works without JavaScript. Access control is the
+  // tailnet, as for the rest of the site; cross-site posts are refused.
+  app.post("/oppskrift/:ref/plan", async (c) => {
+    const site = c.req.header("sec-fetch-site");
+    if (site && site !== "same-origin" && site !== "none") return c.text("Forbidden", 403);
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.notFound();
+    const form = await c.req.parseBody();
+    if (form.planned === "1") await store.addToPlan(r.id);
+    else await store.removeFromPlan(r.id);
+    return c.redirect(`/oppskrift/${r.slug}`, 303);
   });
 
   app.get("/img/:id", async (c) => {
@@ -163,6 +198,24 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
 
   app.get("/api/export", async (c) => {
     return c.json({ exportedAt: new Date().toISOString(), recipes: (await store.list()).map((r) => withUrl(c, r)) });
+  });
+
+  app.get("/api/plan", async (c) => {
+    return c.json({ days: PLAN_DAYS, plan: (await weekPlan()).map((p) => planJson(c, p)) });
+  });
+
+  app.put("/api/plan/:ref", async (c) => {
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
+    const entry = await store.addToPlan(r.id);
+    const until = new Date(Date.parse(entry.addedAt) + PLAN_DAYS * DAY).toISOString();
+    return c.json(planJson(c, { recipe: r, addedAt: entry.addedAt, until }));
+  });
+
+  app.delete("/api/plan/:ref", async (c) => {
+    const r = await store.get(c.req.param("ref"));
+    if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
+    return c.json({ id: r.id, removed: await store.removeFromPlan(r.id) });
   });
 
   app.get("/api/recipes/:ref", async (c) => {

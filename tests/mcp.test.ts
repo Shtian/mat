@@ -85,6 +85,17 @@ describe("MCP", () => {
     expect(tags.structuredContent.tags).toEqual([{ tag: "julemat", count: 1 }]);
   });
 
+  test("week plan tools", async () => {
+    await call("create_recipe", { recipe: { title: "Surkål", ingredients: ["1 kål"], steps: ["Kok i 1 time."] } });
+    const added = await call("add_to_plan", { ref: "surkal" });
+    expect(added.isError).toBe(false);
+    expect(added.structuredContent.until).toBeString();
+    const plan = await call("get_plan");
+    expect(plan.structuredContent.plan.map((r: any) => r.slug)).toEqual(["surkal"]);
+    expect((await call("remove_from_plan", { ref: "surkal" })).structuredContent.removed).toBe(true);
+    expect((await call("get_plan")).structuredContent.plan).toEqual([]);
+  });
+
   test("validation errors come back as tool errors", async () => {
     const res = await call("create_recipe", { recipe: { title: "" } });
     expect(res.isError).toBe(true);

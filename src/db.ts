@@ -15,8 +15,15 @@ export type Store = {
   putImage(image: Image): Promise<string>;
   getImage(id: string): Promise<Image | null>;
   removeImage(id: string): Promise<void>;
+  /** Recipes on the week plan, oldest first. Entries added before `since` are dropped. */
+  listPlan(since: string): Promise<PlanEntry[]>;
+  /** Puts a recipe on the plan, or renews its date if it is already there. */
+  addToPlan(recipeId: number): Promise<PlanEntry>;
+  removeFromPlan(recipeId: number): Promise<boolean>;
   close(): Promise<void>;
 };
+
+export type PlanEntry = { recipeId: number; addedAt: string };
 
 type Row = { id: number | string; slug: string; data: string; created_at: string; updated_at: string };
 
@@ -49,6 +56,10 @@ export async function openStore(url: string): Promise<Store> {
       bytes BYTEA NOT NULL,
       created_at TEXT NOT NULL
     )`;
+    await db`CREATE TABLE IF NOT EXISTS plan (
+      recipe_id INTEGER PRIMARY KEY,
+      added_at TEXT NOT NULL
+    )`;
   } else {
     await db`PRAGMA journal_mode = WAL`;
     await db`CREATE TABLE IF NOT EXISTS recipes (
@@ -63,6 +74,10 @@ export async function openStore(url: string): Promise<Store> {
       content_type TEXT NOT NULL,
       bytes BLOB NOT NULL,
       created_at TEXT NOT NULL
+    )`;
+    await db`CREATE TABLE IF NOT EXISTS plan (
+      recipe_id INTEGER PRIMARY KEY,
+      added_at TEXT NOT NULL
     )`;
   }
 
@@ -108,6 +123,7 @@ export async function openStore(url: string): Promise<Store> {
     },
     async remove(id) {
       const rows = (await db`DELETE FROM recipes WHERE id = ${id} RETURNING data`) as Array<{ data: string }>;
+      await db`DELETE FROM plan WHERE recipe_id = ${id}`;
       return rows.length > 0;
     },
     async putImage(image) {
@@ -126,6 +142,24 @@ export async function openStore(url: string): Promise<Store> {
     },
     async removeImage(id) {
       await db`DELETE FROM images WHERE id = ${id}`;
+    },
+    async listPlan(since) {
+      await db`DELETE FROM plan WHERE added_at < ${since}`;
+      const rows = (await db`SELECT recipe_id, added_at FROM plan ORDER BY added_at, recipe_id`) as Array<{
+        recipe_id: number | string;
+        added_at: string;
+      }>;
+      return rows.map((r) => ({ recipeId: Number(r.recipe_id), addedAt: r.added_at }));
+    },
+    async addToPlan(recipeId) {
+      const addedAt = new Date().toISOString();
+      await db`INSERT INTO plan (recipe_id, added_at) VALUES (${recipeId}, ${addedAt})
+        ON CONFLICT (recipe_id) DO UPDATE SET added_at = ${addedAt}`;
+      return { recipeId, addedAt };
+    },
+    async removeFromPlan(recipeId) {
+      const rows = (await db`DELETE FROM plan WHERE recipe_id = ${recipeId} RETURNING recipe_id`) as unknown[];
+      return rows.length > 0;
     },
     async close() {
       await db.close();

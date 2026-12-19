@@ -292,6 +292,30 @@ img {
   margin-bottom: 0.5rem;
 }
 
+.week {
+  margin-bottom: 2.5rem;
+}
+
+.week-heading {
+  font-size: 1.375rem;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  padding-bottom: 0.5rem;
+}
+
+@media (min-width: 800px) {
+  .week {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+  }
+  .week-heading {
+    grid-column: 1 / -1;
+  }
+  .week .entries {
+    grid-column: 2;
+  }
+}
+
 .letter-group {
   display: grid;
   grid-template-columns: 1fr;
@@ -554,6 +578,40 @@ img {
 .recipe-tags a:hover {
   color: var(--ink);
   text-decoration: underline;
+}
+
+.plan-form {
+  margin-top: -0.25rem;
+}
+
+.plan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.plan-toggle:hover {
+  color: var(--ink);
+}
+
+.plan-toggle[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.plan-toggle[aria-pressed="true"] .tick {
+  background: var(--spruce);
+  border-color: var(--spruce);
+  color: var(--on-spruce);
+}
+
+@media (hover: hover) {
+  .plan-toggle:hover .tick {
+    border-color: var(--spruce);
+  }
 }
 
 .recipe-photo img {
@@ -1064,6 +1122,7 @@ img {
   .cookbar,
   .recipe-foot button,
   .method-head button,
+  .plan-form,
   .recipe-tags {
     display: none !important;
   }

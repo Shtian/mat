@@ -73,7 +73,11 @@ const Notes: FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-export const RecipePage: FC<{ assetVersion: string; recipe: Recipe }> = ({ assetVersion, recipe: r }) => {
+export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boolean }> = ({
+  assetVersion,
+  recipe: r,
+  planned,
+}) => {
   const decimal = r.language && r.language !== "nb" && r.language !== "no" && r.language !== "nn" ? "." : ",";
   const min = totalMinutes(r);
   const t = r.times;
@@ -136,6 +140,15 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe }> = ({ asset
                 ))}
               </ul>
             ) : null}
+            <form class="plan-form" method="post" action={`/oppskrift/${r.slug}/plan`}>
+              <input type="hidden" name="planned" value={planned ? "0" : "1"} />
+              <button type="submit" class="plan-toggle" aria-pressed={planned ? "true" : "false"}>
+                <span class="tick" aria-hidden="true">
+                  <Icon name="check" size={16} />
+                </span>
+                Skal lages denne uka
+              </button>
+            </form>
           </div>
           {r.imageId ? (
             <figure class="recipe-photo">
