@@ -4,7 +4,7 @@ A personal recipe collection at https://mat.shtian.info, reachable only over Tai
 
 - Search across titles, ingredients, tags and steps (Norwegian letters are folded, so `rodbet` finds `rødbet`).
 - Recipe page: keep the screen on (Screen Wake Lock), scale servings, check off ingredients, flag the step you're on (remembered for 12 hours), tap durations in steps to start timers, print.
-- Agent API at `/api` (also `/llms.txt`), with an installable agent skill in [`skills/mat`](skills/mat/SKILL.md).
+- Agent API at `/api` (also `/llms.txt`), an MCP server at `/mcp`, and an installable agent skill in [`skills/mat`](skills/mat/SKILL.md).
 
 Stack: Bun, Hono (server-rendered JSX), `Bun.SQL` on SQLite or Postgres, Schibsted Grotesk (OFL, self-hosted).
 
@@ -43,6 +43,14 @@ ln -s "$PWD/skills/mat" ~/.agents/skills/mat
 ```
 
 If you set `MAT_API_TOKEN` on the server, export the same value as `MAT_API_TOKEN` where your agents run.
+
+## MCP server
+
+`POST /mcp` speaks MCP over Streamable HTTP (stateless, JSON responses). Tools: `search_recipes`, `get_recipe`, `list_tags`, `import_recipe`, `create_recipe`, `update_recipe`, `patch_recipe`, `set_recipe_image`. Each one calls the HTTP API, so validation and image handling are the same. The server's `instructions` carry the workflows and format rules.
+
+When `MAT_API_TOKEN` is set, every MCP request needs it: as `Authorization: Bearer <token>`, or in the URL as `/mcp/<token>` for clients that only take a URL.
+
+**Grok Bot:** turn on its Tailscale plugin (Connect apps → Your plugins → Tailscale), then add a custom connector with the URL `https://mat.shtian.info/mcp/<token>`. Grok Bot joins the tailnet untagged with the owner's access; tag it and limit it to `v10-shtian:443` in the tailnet policy.
 
 ## Deploy (Coolify on v10-shtian)
 

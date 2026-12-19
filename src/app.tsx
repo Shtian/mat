@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
 import { apiDoc } from "./api-doc";
+import { type ApiCall, handleMcp } from "./mcp";
 import type { Store } from "./db";
 import { fetchImage, fetchRecipe, ImportError } from "./import";
 import { type Recipe, type RecipeData, type RecipeInput, recipeInput, totalMinutes } from "./recipe";
@@ -234,6 +235,45 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     const created = await store.create(data);
     return c.json(withUrl(c, created), 201);
   });
+
+  // MCP for agents (e.g. Grok Bot over Tailscale). Same token as the API, sent
+  // as a Bearer header or, for clients that only take a URL, as /mcp/<token>.
+  const mcp = async (c: Context) => {
+    const key = c.req.param("key");
+    if (opts.apiToken && c.req.header("authorization") !== `Bearer ${opts.apiToken}` && key !== opts.apiToken) {
+      return c.json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } }, 401);
+    }
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400);
+    }
+    const origin = new URL(c.req.url).origin;
+    const api: ApiCall = async (method, path, payload) => {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (opts.apiToken) headers.authorization = `Bearer ${opts.apiToken}`;
+      const res = await app.request(new Request(origin + path, {
+        method,
+        headers,
+        body: payload === undefined ? undefined : JSON.stringify(payload),
+      }));
+      const text = await res.text();
+      let data: unknown = text;
+      try {
+        data = JSON.parse(text);
+      } catch {}
+      return { status: res.status, data };
+    };
+    const reply = await handleMcp(body, api);
+    return reply ? c.json(reply) : c.body(null, 202);
+  };
+  const notAllowed = (c: Context) => c.text("Method Not Allowed", 405, { allow: "POST" });
+  for (const path of ["/mcp", "/mcp/:key"]) {
+    app.post(path, mcp);
+    app.get(path, notAllowed);
+    app.delete(path, notAllowed);
+  }
 
   return app;
 }

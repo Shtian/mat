@@ -1,9 +1,21 @@
+// Shared by the HTTP docs and the MCP server instructions.
+export const formatRules = `- Only \`title\`, \`ingredients\` and \`steps\` are required. \`ingredients\` and \`steps\` may also be flat string arrays.
+- One ingredient per line, amount first: "300 g røde linser", "1 ½ dl melk", "2–3 fedd hvitløk". The amount is scaled when the reader changes servings. Lines without an amount ("Salt og pepper") are fine.
+- Use metric units and the recipe's own language. Norwegian abbreviations: ss, ts, krm, dl, stk, fedd.
+- One action per step. Write durations as "20 minutter" or "1 time"; the page turns them into timers.
+- Times are whole minutes. \`servings\` is a number.
+- Tags: lowercase, a few words such as dish type, main ingredient, cuisine, occasion. Reuse existing tags.
+- \`image\` is a URL the server downloads and stores. Use \`null\` to remove the image. Omit it to keep the current one.
+- Do not invent facts. Keep the source URL when the recipe came from the web.`;
+
 // Served at /api and /llms.txt. This is what an agent reads first.
 export function apiDoc(base: string): string {
   return `# Mat API
 
 Mat is a personal recipe collection. Agents add, edit and search recipes here; the website is read-only.
 Base URL: ${base}
+
+MCP clients can use \`POST /mcp\` instead (same token), which offers these operations as tools.
 
 All bodies are JSON. Writes need \`Authorization: Bearer <token>\` when the server has MAT_API_TOKEN set.
 
@@ -33,14 +45,7 @@ All bodies are JSON. Writes need \`Authorization: Bearer <token>\` when the serv
 \`\`\`
 
 Rules that make the page work well:
-- Only \`title\`, \`ingredients\` and \`steps\` are required. \`ingredients\` and \`steps\` may also be flat string arrays.
-- One ingredient per line, amount first: "300 g røde linser", "1 ½ dl melk", "2–3 fedd hvitløk". The amount is scaled when the reader changes servings. Lines without an amount ("Salt og pepper") are fine.
-- Use metric units and the recipe's own language. Norwegian abbreviations: ss, ts, krm, dl, stk, fedd.
-- One action per step. Write durations as "20 minutter" or "1 time"; the page turns them into timers.
-- Times are whole minutes. \`servings\` is a number.
-- Tags: lowercase, a few words such as dish type, main ingredient, cuisine, occasion. Reuse existing tags (see GET /api/tags).
-- \`image\` is a URL the server downloads and stores. Use \`null\` to remove the image. Omit it to keep the current one.
-- Do not invent facts. Keep the source URL when the recipe came from the web.
+${formatRules}
 
 ## Endpoints
 
