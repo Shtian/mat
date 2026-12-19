@@ -209,7 +209,9 @@ for (const [name, url] of targets) {
       await call("POST", "/api/recipes", soup);
       expect((await call("POST", "/api/recipes/1/log", { text: "Hei" }, "wrong")).status).toBe(401);
       expect((await call("POST", "/api/recipes/finnes-ikke/log", { text: "Hei" })).status).toBe(404);
-      expect((await call("POST", "/api/recipes/1/log", { text: "  " })).status).toBe(400);
+      const blank = await call("POST", "/api/recipes/1/log", { text: "  " });
+      expect(blank.status).toBe(400);
+      expect((await blank.json()).error).toBe("Ugyldig loggføring");
       expect((await call("POST", "/api/recipes/1/log", { text: "Hei", date: "19.12.2026" })).status).toBe(400);
 
       const first = await call("POST", "/api/recipes/linsesuppe-med-sitron/log", {

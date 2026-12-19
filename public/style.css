@@ -1092,12 +1092,14 @@ img {
   margin-top: 0.25rem;
 }
 
-.cooking-log .log {
+.cooking-log .log > li {
   max-width: var(--measure);
+  margin-top: 1rem;
 }
 
-.cooking-log .log > li {
-  margin-top: 1.25rem;
+.cooking-log .log > li + li {
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
 }
 
 .cooking-log time {

@@ -281,7 +281,12 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
   app.post("/api/recipes/:ref/log", async (c) => {
     const r = await store.get(c.req.param("ref"));
     if (!r) return c.json({ error: "Fant ikke oppskriften" }, 404);
-    const body = logInput.parse(await c.req.json());
+    const parsed = logInput.safeParse(await c.req.json());
+    if (!parsed.success) {
+      const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+      return c.json({ error: "Ugyldig loggføring", issues }, 400);
+    }
+    const body = parsed.data;
     return c.json(await store.addLog(r.id, { text: body.text, date: body.date ?? osloToday() }), 201);
   });
 

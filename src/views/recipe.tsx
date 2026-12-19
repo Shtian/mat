@@ -99,11 +99,11 @@ const CookingLog: FC<{ entries: LogEntry[] }> = ({ entries }) => (
   </section>
 );
 
-export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boolean; log?: LogEntry[] }> = ({
+export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boolean; log: LogEntry[] }> = ({
   assetVersion,
   recipe: r,
   planned,
-  log = [],
+  log,
 }) => {
   const decimal = r.language && r.language !== "nb" && r.language !== "no" && r.language !== "nn" ? "." : ",";
   const min = totalMinutes(r);
