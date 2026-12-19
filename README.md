@@ -57,6 +57,8 @@ When `MAT_API_TOKEN` is set, every MCP request needs it: as `Authorization: Bear
 
 Pushing to `main` runs the tests (SQLite and Postgres) and pushes `ghcr.io/shtian/mat:latest` and `:sha-<commit>`. A systemd timer on the VM polls the `:latest` digest and asks Coolify to redeploy, the same pattern as inflation-station.
 
+The image carries its commit and commit time (`SOURCE_COMMIT`, `SOURCE_COMMIT_TIME`). The front page shows them at the foot, linked to the commit on GitHub, and `/api/health` returns them with the server's start time.
+
 One-time setup:
 
 The image is public (it inherits the public repo's visibility), so Coolify and the poller pull it without credentials.

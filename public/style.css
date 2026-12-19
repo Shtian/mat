@@ -1105,6 +1105,25 @@ img {
   font-size: 0.9375rem;
 }
 
+/* ---------- Build note (front page foot) ---------- */
+
+.build-note {
+  max-width: 76rem;
+  margin: -3rem auto 0;
+  padding: 0 var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+.build-note a {
+  color: inherit;
+}
+
+.build-note code {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Cook bar ---------- */
 
 .cookbar {

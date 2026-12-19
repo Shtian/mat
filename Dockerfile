@@ -25,6 +25,10 @@ COPY package.json tsconfig.json ./
 COPY src ./src
 # A new volume mounted at /data takes this ownership, so the app can create its database there.
 RUN mkdir /data && chown bun:bun /data
+# Shown at the foot of the front page. Last, so a new commit doesn't invalidate the layers above.
+ARG SOURCE_COMMIT_TIME=
+ENV SOURCE_COMMIT=$SOURCE_COMMIT \
+  SOURCE_COMMIT_TIME=$SOURCE_COMMIT_TIME
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

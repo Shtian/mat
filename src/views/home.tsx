@@ -1,4 +1,5 @@
 import type { FC } from "hono/jsx";
+import { type BuildInfo, formatBuildTime } from "../build-info";
 import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
 import { fold } from "../search";
 import { Icon } from "./icons";
@@ -6,6 +7,7 @@ import { Layout, Masthead } from "./layout";
 
 type HomeProps = {
   assetVersion: string;
+  build?: BuildInfo;
   results: Recipe[];
   plan: Recipe[];
   total: number;
@@ -137,7 +139,27 @@ export const Results: FC<{ results: Recipe[]; plan: Recipe[]; total: number; q: 
   );
 };
 
-export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, q, tag }) => (
+// The deployed commit and when it was made, so the owner can tell which version is live.
+const BuildNote: FC<{ build?: BuildInfo }> = ({ build }) => {
+  if (!build?.commit) return null;
+  const short = build.commit.slice(0, 7);
+  return (
+    <footer class="build-note">
+      Versjon{" "}
+      <a href={`https://github.com/Shtian/mat/commit/${build.commit}`}>
+        <code>{short}</code>
+      </a>
+      {build.committedAt ? (
+        <>
+          {" fra "}
+          <time datetime={build.committedAt}>{formatBuildTime(build.committedAt)}</time>
+        </>
+      ) : null}
+    </footer>
+  );
+};
+
+export const Home: FC<HomeProps> = ({ assetVersion, build, results, plan, total, tags, q, tag }) => (
   <Layout title="Mat" description="Oppskriftene våre" assetVersion={assetVersion} bodyClass="page-index">
     <Masthead>
       <span class="masthead-note">{total === 1 ? "1 oppskrift" : `${total} oppskrifter`}</span>
@@ -189,5 +211,6 @@ export const Home: FC<HomeProps> = ({ assetVersion, results, plan, total, tags, 
         <Results results={results} plan={plan} total={total} q={q} tag={tag} />
       </div>
     </main>
+    <BuildNote build={build} />
   </Layout>
 );

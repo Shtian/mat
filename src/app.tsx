@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
 import { apiDoc } from "./api-doc";
+import type { BuildInfo } from "./build-info";
 import { type ApiCall, handleMcp } from "./mcp";
 import type { PlanEntry, Store } from "./db";
 import { fetchImage, fetchRecipe, ImportError } from "./import";
@@ -16,6 +17,8 @@ export type AppOptions = {
   assetVersion?: string;
   /** Public URL used in API responses, e.g. https://mat.shtian.info */
   publicUrl?: string;
+  /** The commit this server was built from, shown at the foot of the front page. */
+  build?: BuildInfo;
 };
 
 type ImageFetcher = typeof fetchImage;
@@ -31,6 +34,8 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
   const getImage = opts.fetchImage ?? fetchImage;
   const getRecipe = opts.fetchRecipe ?? fetchRecipe;
   const assetVersion = opts.assetVersion ?? "dev";
+  const build = opts.build ?? {};
+  const startedAt = new Date().toISOString();
   const app = new Hono();
 
   const base = (c: Context) => opts.publicUrl ?? new URL(c.req.url).origin;
@@ -105,6 +110,7 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
     return c.html(
       <Home
         assetVersion={assetVersion}
+        build={build}
         results={results}
         plan={plan}
         total={all.length}
@@ -174,7 +180,9 @@ export function createApp(opts: AppOptions & { fetchImage?: ImageFetcher; fetchR
 
   // ---- API ----
 
-  app.get("/api/health", (c) => c.json({ status: "ok" }));
+  app.get("/api/health", (c) =>
+    c.json({ status: "ok", commit: build.commit ?? null, committedAt: build.committedAt ?? null, startedAt }),
+  );
   app.get("/api", (c) => c.text(apiDoc(base(c)), 200, { "content-type": "text/markdown; charset=utf-8" }));
   app.get("/llms.txt", (c) => c.text(apiDoc(base(c))));
 

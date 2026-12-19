@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createApp } from "./app";
+import { buildInfoFromEnv } from "./build-info";
 import { openStore } from "./db";
 
 const databaseUrl = process.env.DATABASE_URL ?? "sqlite:./data/mat.db";
@@ -25,6 +26,7 @@ const app = createApp({
   apiToken: process.env.MAT_API_TOKEN || undefined,
   publicUrl: process.env.PUBLIC_URL || undefined,
   assetVersion: await hashAssets(),
+  build: buildInfoFromEnv(),
 });
 
 const port = Number(process.env.PORT ?? 3000);
