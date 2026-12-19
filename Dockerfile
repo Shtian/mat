@@ -27,8 +27,9 @@ COPY src ./src
 RUN mkdir /data && chown bun:bun /data
 # Shown at the foot of the front page. Last, so a new commit doesn't invalidate the layers above.
 ARG SOURCE_COMMIT_TIME=
-ENV SOURCE_COMMIT=$SOURCE_COMMIT \
-  SOURCE_COMMIT_TIME=$SOURCE_COMMIT_TIME
+# Own names: Coolify sets SOURCE_COMMIT at runtime, which would override ours.
+ENV MAT_COMMIT=$SOURCE_COMMIT \
+  MAT_COMMIT_TIME=$SOURCE_COMMIT_TIME
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

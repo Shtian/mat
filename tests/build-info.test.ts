@@ -4,11 +4,11 @@ import { buildInfoFromEnv, formatBuildTime } from "../src/build-info";
 import { openStore } from "../src/db";
 
 test("reads commit and time from the environment, ignoring placeholders", () => {
-  expect(buildInfoFromEnv({ SOURCE_COMMIT: "4FA2616abc", SOURCE_COMMIT_TIME: "2026-12-19T14:03:00+01:00" })).toEqual({
+  expect(buildInfoFromEnv({ MAT_COMMIT: "4FA2616abc", MAT_COMMIT_TIME: "2026-12-19T14:03:00+01:00" })).toEqual({
     commit: "4fa2616abc",
     committedAt: "2026-12-19T13:03:00.000Z",
   });
-  expect(buildInfoFromEnv({ SOURCE_COMMIT: "unknown", SOURCE_COMMIT_TIME: "" })).toEqual({
+  expect(buildInfoFromEnv({ MAT_COMMIT: "unknown", MAT_COMMIT_TIME: "" })).toEqual({
     commit: undefined,
     committedAt: undefined,
   });

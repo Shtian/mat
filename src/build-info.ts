@@ -7,8 +7,8 @@ export type BuildInfo = {
 };
 
 export function buildInfoFromEnv(env: Record<string, string | undefined> = process.env): BuildInfo {
-  const commit = env.SOURCE_COMMIT?.trim();
-  const committedAt = env.SOURCE_COMMIT_TIME?.trim();
+  const commit = env.MAT_COMMIT?.trim();
+  const committedAt = env.MAT_COMMIT_TIME?.trim();
   return {
     commit: commit && /^[0-9a-f]{7,40}$/i.test(commit) ? commit.toLowerCase() : undefined,
     committedAt: committedAt && !Number.isNaN(Date.parse(committedAt)) ? new Date(committedAt).toISOString() : undefined,
