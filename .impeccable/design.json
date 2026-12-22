@@ -626,9 +626,9 @@
       "name": "Ingredient Row",
       "kind": "custom",
       "refersTo": "ingredient-row",
-      "description": "Check-off row with quantities on a strict right-aligned column.",
-      "html": "<ul class=\"ds-ingr\"><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\" checked><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-qty\">2½</span><span class=\"ds-unit\">ss</span><span class=\"ds-name\">olivenolje</span></label></li><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\"><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-qty\">375</span><span class=\"ds-unit\">g</span><span class=\"ds-name\">røde linser, skylt</span></label></li></ul>",
-      "css": ".ds-ingr { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.375rem max-content max-content minmax(0, 1fr); column-gap: 0.625rem; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; color: var(--ink, oklch(0.24 0.028 165)); } .ds-ingr > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; } .ds-ing { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; min-height: 2.875rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule, oklch(0.88 0.012 160)); cursor: pointer; position: relative; } .ds-check { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-tick { align-self: center; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); border-radius: 5px; color: transparent; transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-ing:hover .ds-tick { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-check:focus-visible + .ds-tick { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 2px; } .ds-check:checked + .ds-tick { background: var(--spruce, oklch(0.43 0.075 160)); border-color: var(--spruce, oklch(0.43 0.075 160)); color: var(--on-spruce, oklch(0.98 0.006 155)); } .ds-qty { min-width: 2.5ch; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-unit { color: var(--ink-2, oklch(0.44 0.026 165)); } .ds-check:checked ~ .ds-qty, .ds-check:checked ~ .ds-unit, .ds-check:checked ~ .ds-name { color: var(--ink-3, oklch(0.58 0.018 165)); } .ds-check:checked ~ .ds-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }"
+      "description": "Check-off row where amount, unit and name read as one line of text.",
+      "html": "<ul class=\"ds-ingr\"><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\" checked><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-item\"><span class=\"ds-qty\">2½</span> <span class=\"ds-unit\">ss</span> <span class=\"ds-name\">olivenolje</span></span></label></li><li><label class=\"ds-ing\"><input type=\"checkbox\" class=\"ds-check\"><span class=\"ds-tick\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-item\"><span class=\"ds-qty\">375</span> <span class=\"ds-unit\">g</span> <span class=\"ds-name\">røde linser, skylt</span></span></label></li></ul>",
+      "css": ".ds-ingr { list-style: none; margin: 0; padding: 0; font-family: \"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; color: var(--ink, oklch(0.24 0.028 165)); } .ds-ing { display: grid; grid-template-columns: 1.375rem minmax(0, 1fr); column-gap: 0.75rem; align-items: start; min-height: 2.875rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule, oklch(0.88 0.012 160)); cursor: pointer; position: relative; } .ds-check { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-tick { margin-top: calc((1lh - 1.375rem) / 2); display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 1.5px solid var(--rule-strong, oklch(0.72 0.02 160)); border-radius: 5px; color: transparent; transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-ing:hover .ds-tick { border-color: var(--spruce, oklch(0.43 0.075 160)); } .ds-check:focus-visible + .ds-tick { outline: 2px solid var(--spruce, oklch(0.43 0.075 160)); outline-offset: 2px; } .ds-check:checked + .ds-tick { background: var(--spruce, oklch(0.43 0.075 160)); border-color: var(--spruce, oklch(0.43 0.075 160)); color: var(--on-spruce, oklch(0.98 0.006 155)); } .ds-qty { font-weight: 650; } .ds-unit { color: var(--ink-2, oklch(0.44 0.026 165)); } .ds-check:checked ~ .ds-item, .ds-check:checked ~ .ds-item .ds-unit { color: var(--ink-3, oklch(0.58 0.018 165)); } .ds-check:checked ~ .ds-item .ds-name { text-decoration: line-through; text-decoration-thickness: 1.5px; }"
     },
     {
       "name": "Step Marker",
@@ -657,12 +657,12 @@
   ],
   "narrative": {
     "northStar": "The Household Field Guide",
-    "overview": "**Creative North Star: \"The Household Field Guide\"**\n\nMat reads like a field guide to the household's own food. Every recipe is a numbered entry in a ruled key, found by name or tag and identified at a glance. Nothing sits in a card and nothing floats. The page is cool paper white, or spruce night in the dark scheme. Spruce-green ink carries the structure. Chanterelle yellow appears only where the cook is right now.\n\nDensity is calm, with type sized for a phone propped at arm's length. One grotesk face does all the work, and weight carries the hierarchy, from a heavy recipe title that wins the page down to quiet grey labels. Every number is set in tabular figures so quantities, times and entry numbers line up. Hairline rules divide rows the way a printed key would. A heavier ink rule opens each section.\n\nState is shown as a mark on the page: a filled tick, struck-through text, a check in a circle, a planted flag. Motion is brief and functional (150 to 250ms colour and position transitions on one ease-out curve). It turns off completely under reduced motion. The system has no decorative animation, glow or pulse.",
+    "overview": "**Creative North Star: \"The Household Field Guide\"**\n\nMat reads like a field guide to the household's own food. Every recipe is a numbered entry in a ruled key, found by name or tag and identified at a glance. Nothing sits in a card and nothing floats. The page is cool paper white, or spruce night in the dark scheme. Spruce-green ink carries the structure. Chanterelle yellow appears only where the cook is right now.\n\nDensity is calm, with type sized for a phone propped at arm's length. One grotesk face does all the work, and weight carries the hierarchy, from a heavy recipe title that wins the page down to quiet grey labels. Times and entry numbers are set in tabular figures so they line up. Hairline rules divide rows the way a printed key would. A heavier ink rule opens each section.\n\nState is shown as a mark on the page: a filled tick, struck-through text, a check in a circle, a planted flag. Motion is brief and functional (150 to 250ms colour and position transitions on one ease-out curve). It turns off completely under reduced motion. The system has no decorative animation, glow or pulse.",
     "keyCharacteristics": [
-      "One typeface (Schibsted Grotesk, variable 400 to 900) with tabular figures for every number.",
+      "One typeface (Schibsted Grotesk, variable 400 to 900) with tabular figures for numbers that stack or change in place.",
       "Flat paper with ruled rows. No cards, no shadows, no tinted panels except the current step.",
       "Spruce for structure and confirmed state, chanterelle only for \"you are here\".",
-      "Strict columns: quantities right-aligned in their own column, entry numbers in a fixed 3ch column.",
+      "One text edge: ingredient amounts run into the name, entry numbers sit in a fixed 3ch column.",
       "Large touch targets (44px) on every cooking control. Cooking controls sit in a sticky bottom bar.",
       "Full light and dark parity through the same token names."
     ],
@@ -684,7 +684,7 @@
       },
       {
         "name": "The Tabular Rule",
-        "body": "Every number (quantity, entry number, time, count, timer clock) is set in tabular figures so columns of numbers align.",
+        "body": "Every number that stacks or changes in place (entry number, time, count, timer clock) is set in tabular figures so columns of numbers align. Ingredient amounts are running text and use proportional figures.",
         "section": "typography"
       },
       {
@@ -693,8 +693,8 @@
         "section": "typography"
       },
       {
-        "name": "The Strict Column Rule",
-        "body": "Ingredient quantities are right-aligned in their own column on a shared subgrid, with units and names in the columns that follow. Quantities from every row line up on one edge, including when scaled.",
+        "name": "The One Edge Rule",
+        "body": "An ingredient reads as one line of text: amount in semibold, unit in Field Grey, then the name. Every line starts on the same left edge beside the tick, with or without an amount, and wraps back to that edge. Amount and unit never break apart. Do not split them into columns: scaled ranges and lines without an amount leave gaps and squeeze the name.",
         "section": "layout"
       },
       {
@@ -712,7 +712,7 @@
       "Do use the token names (`paper`, `ink`, `ink-2`, `ink-3`, `rule`, `rule-strong`, `spruce`, `chanterelle`, `chanterelle-wash`) so the light and night schemes switch together.",
       "Do keep chanterelle to \"you are here\" states only (current step, selected tag, finished timer, hovered entry).",
       "Do show state with a mark (tick, strike, check, flag) and back it with the right ARIA state (`aria-pressed`, `aria-current`).",
-      "Do set every number in tabular figures and right-align quantities in their own column.",
+      "Do set stacked and changing numbers in tabular figures, and run ingredient amounts into the name on one left edge.",
       "Do make every cooking control at least 44px (`target`) and keep cook-mode controls in the sticky bottom bar.",
       "Do separate rows with 1px hairlines and open sections with a 2px ink rule over the heading.",
       "Do keep transitions on the one ease-out curve at 150 to 250ms, and let reduced motion turn them off.",

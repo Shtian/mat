@@ -19,10 +19,10 @@ OWN-WORLD: Cool paper white (dark: spruce night), spruce-green ink for structure
 
 STORY: The reader finds the entry by name or tag, sees time and yield in one line, scales servings, checks ingredients off, and follows steps with a flag that survives a glance away and a reload.
 
-FIRST VIEWPORT: Recipe page: entry number small, title large and winning, one meta line, then a controls row (servings stepper, keep-screen-on). Ingredients column with quantities on a strict right-aligned column beside the steps on wide screens; stacked on phones.
+FIRST VIEWPORT: Recipe page: entry number small, title large and winning, one meta line, then a controls row (servings stepper, keep-screen-on). Ingredients column, each line running from amount to name on one left edge, beside the steps on wide screens; stacked on phones.
 
 FORM: field guide, candidate 4 of 7, seed e8639a34.
-Raises: from fly-posted hoarding, one calm panel and one word big enough to win (the title). From Crouwel grid, quantities snap to a strict column. From cutting-bench rail, state is a mark not a hue: struck when done, flagged where you stopped. From tensegrity column, distinct states for upcoming, current, done.
+Raises: from fly-posted hoarding, one calm panel and one word big enough to win (the title). From Crouwel grid, ingredient lines snap to one left edge. From cutting-bench rail, state is a mark not a hue: struck when done, flagged where you stopped. From tensegrity column, distinct states for upcoming, current, done.
 Signature interaction: tapping a step plants the chanterelle flag; earlier steps strike through; the flag and checks persist per recipe.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

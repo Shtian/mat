@@ -212,15 +212,15 @@ components:
 
 Mat reads like a field guide to the household's own food. Every recipe is a numbered entry in a ruled key, found by name or tag and identified at a glance. Nothing sits in a card and nothing floats. The page is cool paper white, or spruce night in the dark scheme. Spruce-green ink carries the structure. Chanterelle yellow appears only where the cook is right now.
 
-Density is calm, with type sized for a phone propped at arm's length. One grotesk face does all the work, and weight carries the hierarchy, from a heavy recipe title that wins the page down to quiet grey labels. Every number is set in tabular figures so quantities, times and entry numbers line up. Hairline rules divide rows the way a printed key would. A heavier ink rule opens each section.
+Density is calm, with type sized for a phone propped at arm's length. One grotesk face does all the work, and weight carries the hierarchy, from a heavy recipe title that wins the page down to quiet grey labels. Times and entry numbers are set in tabular figures so they line up. Hairline rules divide rows the way a printed key would. A heavier ink rule opens each section.
 
 State is shown as a mark on the page: a filled tick, struck-through text, a check in a circle, a planted flag. Motion is brief and functional (150 to 250ms colour and position transitions on one ease-out curve). It turns off completely under reduced motion. The system has no decorative animation, glow or pulse.
 
 **Key Characteristics:**
-- One typeface (Schibsted Grotesk, variable 400 to 900) with tabular figures for every number.
+- One typeface (Schibsted Grotesk, variable 400 to 900) with tabular figures for numbers that stack or change in place.
 - Flat paper with ruled rows. No cards, no shadows, no tinted panels except the current step.
 - Spruce for structure and confirmed state, chanterelle only for "you are here".
-- Strict columns: quantities right-aligned in their own column, entry numbers in a fixed 3ch column.
+- One text edge: ingredient amounts run into the name, entry numbers sit in a fixed 3ch column.
 - Large touch targets (44px) on every cooking control. Cooking controls sit in a sticky bottom bar.
 - Full light and dark parity through the same token names.
 
@@ -257,7 +257,7 @@ A cool, green-tinted neutral paper, ink tinted towards spruce, and one warm mush
 **Display Font:** Schibsted Grotesk (with ui-sans-serif, system-ui, sans-serif)
 **Body Font:** Schibsted Grotesk (same stack)
 
-**Character:** A sturdy Scandinavian news grotesk used at many weights from its variable axis (400, 500, 560, 620, 650, 720, 760, 800). Heavy and tightly tracked at the top, open and plain at reading sizes. Body text turns on stylistic set 1. Every figure is tabular.
+**Character:** A sturdy Scandinavian news grotesk used at many weights from its variable axis (400, 500, 560, 620, 650, 720, 760, 800). Heavy and tightly tracked at the top, open and plain at reading sizes. Body text turns on stylistic set 1. Figures are tabular except in running text.
 
 ### Hierarchy
 - **Display** (760, fluid 2.375 to 4.5rem, line-height 1, tracking -0.035em, max 18ch, balanced): the recipe title only. It is the one word on the page big enough to win.
@@ -277,7 +277,7 @@ A cool, green-tinted neutral paper, ink tinted towards spruce, and one warm mush
 ### Named Rules
 **The One Face Rule.** Schibsted Grotesk is the only typeface. Hierarchy comes from weight, size and tracking, never from a second family.
 
-**The Tabular Rule.** Every number (quantity, entry number, time, count, timer clock) is set in tabular figures so columns of numbers align.
+**The Tabular Rule.** Every number that stacks or changes in place (entry number, time, count, timer clock) is set in tabular figures so columns of numbers align. Ingredient amounts are running text and use proportional figures.
 
 **The Title Wins Rule.** On a recipe page only the title is display-sized. Nothing small sits above it. The entry number is a fact in the meta line, not a label over the heading.
 
@@ -298,7 +298,7 @@ All content sits in one centred container (76rem max) with a side gutter of 16px
 **Print.** The masthead, cook bar, tags and controls are hidden. Colours go to pure black on white, the two-column layout tightens, and ticks, timer icons and the current-step wash are removed.
 
 ### Named Rules
-**The Strict Column Rule.** Ingredient quantities are right-aligned in their own column on a shared subgrid, with units and names in the columns that follow. Quantities from every row line up on one edge, including when scaled. Below 18rem of available width, the name gets its own line under the amount and unit.
+**The One Edge Rule.** An ingredient reads as one line of text: amount in semibold, unit in Field Grey, then the name. Every line starts on the same left edge beside the tick, with or without an amount, and wraps back to that edge. Amount and unit never break apart. Do not split them into columns: scaled ranges and lines without an amount leave gaps and squeeze the name.
 
 **The Arm's Length Rule.** Every cooking control (step marks, stepper buttons, the switch row, quiet buttons, timer chips) is at least 44px (`target`) in its tappable dimension. Ingredient rows are at least 46px tall and the whole row is tappable.
 
@@ -351,7 +351,7 @@ Tapping the flagged step advances the flag and brings the new step into view. Ke
 - **Do** use the token names (`paper`, `ink`, `ink-2`, `ink-3`, `rule`, `rule-strong`, `spruce`, `chanterelle`, `chanterelle-wash`) so the light and night schemes switch together.
 - **Do** keep chanterelle to "you are here" states only (current step, selected tag, finished timer, hovered entry).
 - **Do** show state with a mark (tick, strike, check, flag) and back it with the right ARIA state (`aria-pressed`, `aria-current`).
-- **Do** set every number in tabular figures and right-align quantities in their own column.
+- **Do** set stacked and changing numbers in tabular figures, and run ingredient amounts into the name on one left edge.
 - **Do** make every cooking control at least 44px (`target`) and keep cook-mode controls in the sticky bottom bar.
 - **Do** separate rows with 1px hairlines and open sections with a 2px ink rule over the heading.
 - **Do** keep transitions on the one ease-out curve at 150 to 250ms, and let reduced motion turn them off.

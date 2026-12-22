@@ -28,16 +28,24 @@ const Ingredient: FC<{ line: string; decimal: string }> = ({ line, decimal }) =>
         <span class="tick" aria-hidden="true">
           <Icon name="check" size={16} />
         </span>
-        <span
-          class="qty"
-          data-qty={p.qty ?? undefined}
-          data-qty-max={p.qtyMax ?? undefined}
-          data-unit={p.unit || undefined}
-        >
-          {scaleIngredient(p, 1, decimal)}
+        <span class="item">
+          {p.qty !== null && (
+            <>
+              <span class="amount">
+                <span
+                  class="qty"
+                  data-qty={p.qty}
+                  data-qty-max={p.qtyMax ?? undefined}
+                  data-unit={p.unit || undefined}
+                >
+                  {scaleIngredient(p, 1, decimal)}
+                </span>
+                {p.unit && <span class="unit"> {p.unit}</span>}
+              </span>{" "}
+            </>
+          )}
+          <span class="name">{p.qty === null ? line : p.name}</span>
         </span>
-        <span class="unit">{p.unit}</span>
-        <span class="name">{p.qty === null ? line : p.name}</span>
       </label>
     </li>
   );
