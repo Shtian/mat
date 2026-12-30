@@ -318,7 +318,7 @@ The page itself is square: rows, sections and the search field are open and edge
 ### Buttons
 Quiet and outlined. No filled primary buttons exist.
 - **Round icon button:** a 44px circle with a 1.5px Strong Hairline outline and a minus or plus line icon. On hover the outline turns spruce. On press it fills with Sunk Paper.
-- **Quiet button:** text plus a 16px icon in Field Grey at label size, 44px tall, with no border or fill. It turns ink on hover. Used for “Nullstill fremdrift” after the steps and “Skriv ut”. Reset clears the checks and flag. “Angre nullstilling” restores them until the next progress change.
+- **Quiet button:** text plus a 16px icon in Field Grey at label size, 44px tall, with no border or fill. It turns ink on hover. Used for “Nullstill fremdrift” after the steps and “Skriv ut”. Reset clears the checks and flag. “Angre nullstilling” restores them until the next progress change. “Del oppskriften” sits beside the week-plan toggle; without a touch share sheet it reads “Kopier oppskriften”. “Kopier handleliste” closes the ingredient list and leaves out ticked rows; the same button closes “Denne uka” on the index. They confirm in a short Field Grey status line next to the button.
 - **Focus:** every control uses the global spruce focus ring.
 
 ### Chips

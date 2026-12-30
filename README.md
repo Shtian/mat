@@ -6,6 +6,7 @@ A personal recipe collection at https://mat.shtian.info, reachable only over Tai
 - Week plan: mark a recipe "Skal lages denne uka" on its page, or ask an agent to, and it shows under «Denne uka» at the top of the front page for 7 days.
 - Cooking log: tell an agent what you learned while cooking a recipe ("neste gang: mer sitron") and it is saved as a dated entry under «Historikk» on the recipe page, newest first.
 - Recipe page: keep the screen on (Screen Wake Lock), scale servings, check off ingredients, flag the step you're on (remembered for 12 hours), tap durations in steps to start timers, print.
+- Share: «Del oppskriften» sends the whole recipe as plain text through the phone's share sheet (on a computer it copies the text), so people outside the tailnet can read it. «Kopier handleliste» copies the ingredients you haven't ticked off, one per line. Under «Denne uka» on the front page it does the same for every planned recipe and adds up identical lines. All of them use the servings chosen on the recipe page.
 - Agent API at `/api` (also `/llms.txt`), an MCP server at `/mcp`, and an installable agent skill in [`skills/mat`](skills/mat/SKILL.md).
 
 Stack: Bun, Hono (server-rendered JSX), `Bun.SQL` on SQLite or Postgres, Schibsted Grotesk (OFL, self-hosted).

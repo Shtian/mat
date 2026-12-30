@@ -33,7 +33,7 @@ The collection is agent-maintained. There is no editor UI to learn: the owner te
 ## Capabilities and Constraints
 
 - UI language is Norwegian (bokmål). Recipe content stays in whatever language it was written in.
-- Reading features: search, tags, servings scaling, ingredient check-off, step tracking, keep-screen-on, step timers, print.
+- Reading features: search, tags, servings scaling, ingredient check-off, step tracking, keep-screen-on, step timers, print, share as plain text, copy a shopping list for a recipe or the week.
 - No browser editing in v1. Agents only.
 - No login: access control is the tailnet. The write API accepts an optional bearer token.
 - Single-user scale: hundreds of recipes, not millions.

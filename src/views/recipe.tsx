@@ -2,6 +2,7 @@ import type { FC } from "hono/jsx";
 import type { LogEntry } from "../db";
 import { parseIngredient, scaleIngredient } from "../quantity";
 import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
+import { decimalFor, type ShareRecipe } from "../share";
 import { findTimers } from "../timers";
 import { Icon } from "./icons";
 import { Layout, Masthead } from "./layout";
@@ -113,12 +114,24 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
   planned,
   log,
 }) => {
-  const decimal = r.language && r.language !== "nb" && r.language !== "no" && r.language !== "nn" ? "." : ",";
+  const decimal = decimalFor(r.language);
   const min = totalMinutes(r);
   const t = r.times;
   const timeDetail =
     t?.prep && t?.cook ? `${formatMinutes(t.prep)} forberedelse, ${formatMinutes(t.cook)} steking og koking` : "";
   const host = r.source?.name || hostOf(r.source?.url);
+  const share: ShareRecipe = {
+    title: r.title,
+    description: r.description,
+    time: min ? formatMinutes(min) : undefined,
+    servings: r.servings,
+    servingsUnit: r.servingsUnit,
+    ingredients: r.ingredients,
+    steps: r.steps,
+    notes: r.notes,
+    source: [r.source?.name, r.source?.url].filter(Boolean).join(", ") || undefined,
+    decimal,
+  };
   let stepNo = 0;
   const totalSteps = r.steps.reduce((n, g) => n + g.items.length, 0);
 
@@ -132,7 +145,13 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
           </a>
         ) : null}
       </Masthead>
-      <main class="recipe" data-recipe-id={r.id} data-updated={r.updatedAt} data-decimal={decimal}>
+      <main
+        class="recipe"
+        data-recipe-id={r.id}
+        data-updated={r.updatedAt}
+        data-decimal={decimal}
+        data-share-recipe={JSON.stringify(share)}
+      >
         <header class={r.imageId ? "recipe-head has-photo" : "recipe-head"}>
           <div class="recipe-title">
             <h1>{r.title}</h1>
@@ -182,15 +201,22 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
                 ))}
               </ul>
             ) : null}
-            <form class="plan-form" method="post" action={`/oppskrift/${r.slug}/plan`}>
-              <input type="hidden" name="planned" value={planned ? "0" : "1"} />
-              <button type="submit" class="plan-toggle" aria-pressed={planned ? "true" : "false"}>
-                <span class="tick" aria-hidden="true">
-                  <Icon name="check" size={16} />
-                </span>
-                Skal lages denne uka
+            <div class="recipe-actions">
+              <form class="plan-form" method="post" action={`/oppskrift/${r.slug}/plan`}>
+                <input type="hidden" name="planned" value={planned ? "0" : "1"} />
+                <button type="submit" class="plan-toggle" aria-pressed={planned ? "true" : "false"}>
+                  <span class="tick" aria-hidden="true">
+                    <Icon name="check" size={16} />
+                  </span>
+                  Skal lages denne uka
+                </button>
+              </form>
+              <button type="button" class="quiet-button" data-share>
+                <Icon name="share" size={16} />
+                <span>Del oppskriften</span>
               </button>
-            </form>
+              <p class="action-status" role="status" data-share-status />
+            </div>
           </div>
           {r.imageId ? (
             <figure class="recipe-photo">
@@ -220,6 +246,15 @@ export const RecipePage: FC<{ assetVersion: string; recipe: Recipe; planned: boo
                 </ul>
               </div>
             ))}
+            {r.ingredients.length ? (
+              <div class="shopping">
+                <button type="button" class="quiet-button" data-copy-shopping>
+                  <Icon name="copy" size={16} />
+                  Kopier handleliste
+                </button>
+                <p class="action-status" role="status" data-shopping-status />
+              </div>
+            ) : null}
           </section>
 
           <section class="method" aria-labelledby="method-heading">

@@ -45,8 +45,15 @@ test("scaleIngredient scales ranges", () => {
   expect(scaleIngredient(parseIngredient("Salt"), 2)).toBe("");
 });
 
+test("small amounts never round to zero or up to a whole", () => {
+  expect(scaleIngredient(parseIngredient("¼ ts salt"), 0.5)).toBe("⅛");
+  expect(formatQuantity(1 / 16, "ts")).toBe("0,063");
+  expect(formatQuantity(0.03, "l")).toBe("0,03");
+  expect(formatQuantity(0.25, "dl")).toBe("0,25");
+});
+
 test("spoons snap to kitchen fractions", () => {
   expect(formatQuantity(1.9, "ts")).toBe("2");
   expect(formatQuantity(1.2, "ss")).toBe("1¼");
-  expect(formatQuantity(0.1, "ts")).toBe("1");
+  expect(formatQuantity(0.1, "ts")).toBe("⅛");
 });

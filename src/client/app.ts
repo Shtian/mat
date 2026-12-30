@@ -3,6 +3,7 @@
 
 import { iconPaths } from "../icon-paths";
 import { type ParsedIngredient, scaleIngredient } from "../quantity";
+import { formatServings, recipeText, type ShareRecipe, type ShoppingPart, shoppingList, type WeekRecipe } from "../share";
 
 const $ = <T extends Element>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -113,6 +114,8 @@ function liveSearch() {
 // ---------- Recipe page ----------
 
 type CookState = {
+  /** The ingredient lines `checked` points into, so an edited recipe drops old ticks. */
+  ingredients: string;
   checked: number[];
   current: number | null;
   servings: number | null;
@@ -121,6 +124,21 @@ type CookState = {
 };
 
 const STATE_TTL = 12 * 3600 * 1000;
+
+const cookStore = (id: string | number | undefined) => storage<CookState | null>(`mat:recipe:${id}`, null);
+
+const ingredientKey = (r: Pick<ShareRecipe, "ingredients">) => JSON.stringify(r.ingredients.flatMap((g) => g.items));
+
+/** What was ticked, flagged and scaled on a recipe page, unless it has gone stale. */
+function savedCookState(id: string | number | undefined, recipe: Pick<ShareRecipe, "ingredients">): CookState | null {
+  const saved = cookStore(id).get();
+  if (!saved || Date.now() - saved.savedAt >= STATE_TTL) return null;
+  const ingredients = ingredientKey(recipe);
+  return saved.ingredients === ingredients ? saved : { ...saved, ingredients, checked: [] };
+}
+
+/** Without a servings count on the recipe, the stepper stores a multiplier instead. */
+const scaleFactor = (servings: number | null, base: number | null) => (base ? (servings ?? base) / base : (servings ?? 1));
 
 function recipePage() {
   const main = $<HTMLElement>("main.recipe");
@@ -137,10 +155,17 @@ function recipePage() {
       document.documentElement.style.scrollPaddingBottom = `${bar.offsetHeight + 8}px`;
     }).observe(bar);
   }
-  const store = storage<CookState | null>(`mat:recipe:${id}`, null);
-  const saved = store.get();
-  const fresh: CookState = { checked: [], current: null, servings: null, timers: [], savedAt: Date.now() };
-  const state: CookState = saved && Date.now() - saved.savedAt < STATE_TTL ? { ...fresh, ...saved } : fresh;
+  const recipe = JSON.parse(main.dataset.shareRecipe!) as ShareRecipe;
+  const store = cookStore(id);
+  const fresh: CookState = {
+    ingredients: ingredientKey(recipe),
+    checked: [],
+    current: null,
+    servings: null,
+    timers: [],
+    savedAt: Date.now(),
+  };
+  const state: CookState = { ...fresh, ...savedCookState(id, recipe) };
   const save = () => {
     state.savedAt = Date.now();
     store.set(state);
@@ -239,17 +264,14 @@ function recipePage() {
       name: "",
     } satisfies ParsedIngredient,
   }));
+  const scale = () => scaleFactor(state.servings, base);
   const renderServings = () => {
-    let factor: number;
+    const factor = scale();
     if (base) {
-      const s = state.servings ?? base;
-      factor = s / base;
-      const unit = stepper?.dataset.unit || (s === 1 ? "porsjon" : "porsjoner");
-      const value = `${String(s).replace(".", ",")} ${unit}`;
+      const value = formatServings(state.servings ?? base, stepper?.dataset.unit);
       if (output) output.textContent = value;
       if (yieldFact) yieldFact.textContent = value;
     } else {
-      factor = state.servings ?? 1;
       if (output) output.textContent = `Mengde ×${String(factor).replace(".", ",")}`;
     }
     for (const { el, p } of qtys) el.textContent = scaleIngredient(p, factor, decimal);
@@ -304,8 +326,83 @@ function recipePage() {
 
   $("[data-print]")?.addEventListener("click", () => window.print());
 
+  sharing(recipe, state, scale);
   timers(state, save);
   wakeLock();
+}
+
+// ---------- Share and shopping list ----------
+
+async function copy(text: string, status: HTMLElement, done: string) {
+  status.textContent = "";
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = done;
+  } catch {
+    status.textContent = "Nettleseren tillot ikke kopiering.";
+  }
+}
+
+async function copyShoppingList(parts: ShoppingPart[], status: HTMLElement) {
+  const items = shoppingList(parts);
+  if (!items.length) {
+    status.textContent = "Alt er krysset av, så det er ingenting å kopiere.";
+    return;
+  }
+  const count = `${items.length} ${items.length === 1 ? "ingrediens" : "ingredienser"}`;
+  const skipped = parts.some((p) => p.skip.length) ? " Avkryssede er utelatt." : "";
+  await copy(items.join("\n"), status, `${count} kopiert.${skipped}`);
+}
+
+// The front page list uses the servings and ticks saved on each recipe page.
+// Delegated, since live search replaces the results.
+function weekShopping() {
+  $("#results")?.addEventListener("click", (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>("[data-copy-week]");
+    if (!btn) return;
+    const recipes = JSON.parse(btn.dataset.copyWeek!) as WeekRecipe[];
+    const parts = recipes.map((recipe) => {
+      const saved = savedCookState(recipe.id, recipe);
+      return {
+        recipe,
+        factor: scaleFactor(saved?.servings ?? null, recipe.servings ?? null),
+        skip: saved?.checked ?? [],
+      };
+    });
+    void copyShoppingList(parts, btn.nextElementSibling as HTMLElement);
+  });
+}
+
+// Plain text: the site is only reachable on the owner's network, so
+// a link would be useless to anyone else.
+function sharing(recipe: ShareRecipe, state: CookState, scale: () => number) {
+  const share = $<HTMLButtonElement>("[data-share]")!;
+  const shareStatus = $<HTMLElement>("[data-share-status]")!;
+  // Phones and tablets have a share sheet worth opening; elsewhere, copy.
+  const sheet = "share" in navigator && matchMedia("(pointer: coarse)").matches;
+  if (!sheet) {
+    $("span", share)!.textContent = "Kopier oppskriften";
+    $(".icon", share)!.outerHTML = icon("copy");
+  }
+  share.addEventListener("click", async () => {
+    const text = recipeText(recipe, scale());
+    if (sheet) {
+      try {
+        shareStatus.textContent = "";
+        await navigator.share({ title: recipe.title, text });
+        return;
+      } catch (e) {
+        // Closing the share sheet is not an error.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    await copy(text, shareStatus, "Kopiert som tekst.");
+  });
+
+  const shoppingStatus = $<HTMLElement>("[data-shopping-status]")!;
+  $("[data-copy-shopping]")?.addEventListener("click", () => {
+    void copyShoppingList([{ recipe, factor: scale(), skip: state.checked }], shoppingStatus);
+  });
 }
 
 // ---------- Timers ----------
@@ -523,4 +620,5 @@ function wakeLock() {
 }
 
 liveSearch();
+weekShopping();
 recipePage();
