@@ -22,7 +22,8 @@ export type ShareRecipe = {
 
 export function formatServings(n: number, unit?: string): string {
   // Scaling back and forth leaves noise like 14,999999999999998.
-  return `${String(Number(n.toFixed(2))).replace(".", ",")} ${unit || (n === 1 ? "porsjon" : "porsjoner")}`;
+  const value = Number(n.toFixed(2));
+  return `${String(value).replace(".", ",")} ${unit || (value === 1 ? "porsjon" : "porsjoner")}`;
 }
 
 /** English recipes write 1.5, Norwegian ones 1,5. */

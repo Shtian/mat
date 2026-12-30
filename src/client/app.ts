@@ -127,7 +127,7 @@ const STATE_TTL = 12 * 3600 * 1000;
 
 const cookStore = (id: string | number | undefined) => storage<CookState | null>(`mat:recipe:${id}`, null);
 
-const ingredientKey = (r: Pick<ShareRecipe, "ingredients">) => r.ingredients.flatMap((g) => g.items).join("\n");
+const ingredientKey = (r: Pick<ShareRecipe, "ingredients">) => JSON.stringify(r.ingredients.flatMap((g) => g.items));
 
 /** What was ticked, flagged and scaled on a recipe page, unless it has gone stale. */
 function savedCookState(id: string | number | undefined, recipe: Pick<ShareRecipe, "ingredients">): CookState | null {

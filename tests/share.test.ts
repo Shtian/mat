@@ -63,6 +63,7 @@ Kilde: Eksempel, https://example.com/suppe`);
 
   test("keeps floating-point noise out of the servings", () => {
     expect(recipeText({ ...soup, servings: 11 }, 15 / 11)).toContain("· 15 porsjoner");
+    expect(recipeText({ ...soup, servings: 49 }, 1 / 49)).toContain("· 1 porsjon (");
   });
 });
 
