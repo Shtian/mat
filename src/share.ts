@@ -21,7 +21,8 @@ export type ShareRecipe = {
 };
 
 export function formatServings(n: number, unit?: string): string {
-  return `${String(n).replace(".", ",")} ${unit || (n === 1 ? "porsjon" : "porsjoner")}`;
+  // Scaling back and forth leaves noise like 14,999999999999998.
+  return `${String(Number(n.toFixed(2))).replace(".", ",")} ${unit || (n === 1 ? "porsjon" : "porsjoner")}`;
 }
 
 /** English recipes write 1.5, Norwegian ones 1,5. */
@@ -77,10 +78,13 @@ export function shoppingList(parts: ShoppingPart[]): string[] {
 }
 
 function yieldText(r: ShareRecipe, factor: number): string {
-  if (!r.servings) return factor === 1 ? "" : `Mengde ×${String(factor).replace(".", ",")}`;
-  const scaled = formatServings(r.servings * factor, r.servingsUnit);
+  if (!r.servings && factor === 1) return "";
+  const scaled = r.servings
+    ? formatServings(r.servings * factor, r.servingsUnit)
+    : `Mengde ×${String(factor).replace(".", ",")}`;
+  if (factor === 1 || !r.steps.length) return scaled;
   // Amounts inside the steps are not scaled, so say what they were written for.
-  return factor === 1 || !r.steps.length ? scaled : `${scaled} (stegene er skrevet for ${String(r.servings).replace(".", ",")})`;
+  return `${scaled} (stegene er skrevet for ${r.servings ? String(r.servings).replace(".", ",") : "×1"})`;
 }
 
 export function recipeText(r: ShareRecipe, factor = 1): string {

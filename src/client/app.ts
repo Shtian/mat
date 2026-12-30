@@ -114,6 +114,8 @@ function liveSearch() {
 // ---------- Recipe page ----------
 
 type CookState = {
+  /** The ingredient lines `checked` points into, so an edited recipe drops old ticks. */
+  ingredients: string;
   checked: number[];
   current: number | null;
   servings: number | null;
@@ -125,10 +127,14 @@ const STATE_TTL = 12 * 3600 * 1000;
 
 const cookStore = (id: string | number | undefined) => storage<CookState | null>(`mat:recipe:${id}`, null);
 
+const ingredientKey = (r: Pick<ShareRecipe, "ingredients">) => r.ingredients.flatMap((g) => g.items).join("\n");
+
 /** What was ticked, flagged and scaled on a recipe page, unless it has gone stale. */
-function savedCookState(id: string | number | undefined): CookState | null {
+function savedCookState(id: string | number | undefined, recipe: Pick<ShareRecipe, "ingredients">): CookState | null {
   const saved = cookStore(id).get();
-  return saved && Date.now() - saved.savedAt < STATE_TTL ? saved : null;
+  if (!saved || Date.now() - saved.savedAt >= STATE_TTL) return null;
+  const ingredients = ingredientKey(recipe);
+  return saved.ingredients === ingredients ? saved : { ...saved, ingredients, checked: [] };
 }
 
 /** Without a servings count on the recipe, the stepper stores a multiplier instead. */
@@ -149,9 +155,17 @@ function recipePage() {
       document.documentElement.style.scrollPaddingBottom = `${bar.offsetHeight + 8}px`;
     }).observe(bar);
   }
+  const recipe = JSON.parse(main.dataset.shareRecipe!) as ShareRecipe;
   const store = cookStore(id);
-  const fresh: CookState = { checked: [], current: null, servings: null, timers: [], savedAt: Date.now() };
-  const state: CookState = { ...fresh, ...savedCookState(id) };
+  const fresh: CookState = {
+    ingredients: ingredientKey(recipe),
+    checked: [],
+    current: null,
+    servings: null,
+    timers: [],
+    savedAt: Date.now(),
+  };
+  const state: CookState = { ...fresh, ...savedCookState(id, recipe) };
   const save = () => {
     state.savedAt = Date.now();
     store.set(state);
@@ -312,7 +326,7 @@ function recipePage() {
 
   $("[data-print]")?.addEventListener("click", () => window.print());
 
-  sharing(main, state, scale);
+  sharing(recipe, state, scale);
   timers(state, save);
   wakeLock();
 }
@@ -348,7 +362,7 @@ function weekShopping() {
     if (!btn) return;
     const recipes = JSON.parse(btn.dataset.copyWeek!) as WeekRecipe[];
     const parts = recipes.map((recipe) => {
-      const saved = savedCookState(recipe.id);
+      const saved = savedCookState(recipe.id, recipe);
       return {
         recipe,
         factor: scaleFactor(saved?.servings ?? null, recipe.servings ?? null),
@@ -361,18 +375,16 @@ function weekShopping() {
 
 // Plain text: the site is only reachable on the owner's network, so
 // a link would be useless to anyone else.
-function sharing(main: HTMLElement, state: CookState, scale: () => number) {
-  const recipe = JSON.parse(main.dataset.shareRecipe!) as ShareRecipe;
-
-  const share = $<HTMLButtonElement>("[data-share]");
+function sharing(recipe: ShareRecipe, state: CookState, scale: () => number) {
+  const share = $<HTMLButtonElement>("[data-share]")!;
   const shareStatus = $<HTMLElement>("[data-share-status]")!;
   // Phones and tablets have a share sheet worth opening; elsewhere, copy.
   const sheet = "share" in navigator && matchMedia("(pointer: coarse)").matches;
-  if (share && !sheet) {
+  if (!sheet) {
     $("span", share)!.textContent = "Kopier oppskriften";
     $(".icon", share)!.outerHTML = icon("copy");
   }
-  share?.addEventListener("click", async () => {
+  share.addEventListener("click", async () => {
     const text = recipeText(recipe, scale());
     if (sheet) {
       try {

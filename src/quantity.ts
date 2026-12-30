@@ -77,6 +77,7 @@ export function parseIngredient(line: string): ParsedIngredient {
 }
 
 const NICE_FRACTIONS: Array<[number, string]> = [
+  [1 / 8, "⅛"],
   [1 / 4, "¼"],
   [1 / 3, "⅓"],
   [1 / 2, "½"],
@@ -89,6 +90,8 @@ export function formatQuantity(n: number, unit = "", decimal = ","): string {
   const metric = METRIC.has(unit.toLowerCase());
   if (n >= 100) return String(Math.round(n / 5) * 5);
   if (n >= 10) return String(Math.round(n));
+  // Small amounts must not round to nothing, or up to a whole spoon.
+  if (metric ? n < 1 : n <= 1 / 16) return String(Number(n.toPrecision(2))).replace(".", decimal);
   const whole = Math.floor(n);
   const frac = n - whole;
   if (frac < 0.04) return String(whole);
@@ -99,7 +102,7 @@ export function formatQuantity(n: number, unit = "", decimal = ","): string {
     for (const candidate of [[0, ""], ...NICE_FRACTIONS, [1, ""]] as Array<[number, string]>) {
       if (Math.abs(frac - candidate[0]) < Math.abs(frac - best[0])) best = candidate;
     }
-    if (best[0] === 0) return String(whole || 1);
+    if (best[0] === 0) return String(whole);
     if (best[0] === 1) return String(whole + 1);
     return whole ? `${whole}${best[1]}` : best[1];
   }

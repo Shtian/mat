@@ -55,6 +55,15 @@ Kilde: Eksempel, https://example.com/suppe`);
     expect(recipeText(bare)).toBe("Egg\n\nINGREDIENSER\n- 1 egg");
     expect(recipeText(bare, 2)).toContain("Mengde ×2");
   });
+
+  test("warns about unscaled steps also without a servings count", () => {
+    const text = recipeText({ ...soup, servings: undefined }, 2);
+    expect(text).toContain("Mengde ×2 (stegene er skrevet for ×1)");
+  });
+
+  test("keeps floating-point noise out of the servings", () => {
+    expect(recipeText({ ...soup, servings: 11 }, 15 / 11)).toContain("· 15 porsjoner");
+  });
 });
 
 describe("shoppingList", () => {
