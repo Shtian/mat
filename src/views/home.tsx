@@ -2,6 +2,7 @@ import type { FC } from "hono/jsx";
 import { type BuildInfo, formatBuildTime } from "../build-info";
 import { entryNumber, formatMinutes, type Recipe, totalMinutes } from "../recipe";
 import { fold } from "../search";
+import { decimalFor, type WeekRecipe } from "../share";
 import { Icon } from "./icons";
 import { Layout, Masthead } from "./layout";
 
@@ -49,6 +50,13 @@ const Entry: FC<{ r: Recipe }> = ({ r }) => {
     </li>
   );
 };
+
+const weekRecipe = (r: Recipe): WeekRecipe => ({
+  id: r.id,
+  servings: r.servings,
+  ingredients: r.ingredients,
+  decimal: decimalFor(r.language),
+});
 
 function firstLetter(title: string): string {
   const c = title.trim().charAt(0).toUpperCase();
@@ -121,6 +129,13 @@ export const Results: FC<{ results: Recipe[]; plan: Recipe[]; total: number; q: 
               <Entry r={r} />
             ))}
           </ol>
+          <div class="shopping">
+            <button type="button" class="quiet-button" data-copy-week={JSON.stringify(plan.map(weekRecipe))}>
+              <Icon name="copy" size={16} />
+              Kopier handleliste
+            </button>
+            <p class="action-status" role="status" />
+          </div>
         </section>
       ) : null}
       {[...groups].map(([letter, rs]) => (

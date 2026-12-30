@@ -72,6 +72,7 @@ for (const [name, url] of targets) {
 
       const page = await app.request("/oppskrift/linsesuppe-med-sitron");
       const html = await page.text();
+      expect(html).toStartWith("<!DOCTYPE html>");
       expect(html).toContain("Linsesuppe med sitron");
       expect(html).toContain('data-seconds="1200"');
       expect(html).toContain('data-qty="300"');
